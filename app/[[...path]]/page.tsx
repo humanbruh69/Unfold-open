@@ -1,4 +1,4 @@
-import { SourceLibrary } from '@/components/SourceLibrary'
+import { Library } from '@/components/Library'
 import { Cross } from '@/components/Cross'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
@@ -7,7 +7,7 @@ import { Landing } from '@/components/Landing'
 import { Dashboard } from '@/components/Dashboard'
 import { Composer } from '@/components/Home'
 import { Settings } from '@/components/Settings'
-import { Discover, Library } from '@/components/Collection'
+import { Discover } from '@/components/Collection'
 import { Recall } from '@/components/Recall'
 import { Atlas, Observatory, Workspace, Lab, Curves, CarbonLab } from '@/components/Heavy'
 import { labs, type Sim } from '@/lib/simulations'
@@ -39,7 +39,7 @@ export default async function Page({
       return <Dashboard />
     }
     case 'sources':
-      return <SourceLibrary />
+      redirect('/library?tab=sources' + (source ? '&source=' + encodeURIComponent(source) : ''))
     case 'cross':
       return (
         <Cross

@@ -1,12 +1,11 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowUpRight, FileText, Paperclip, Trash2 } from 'lucide-react'
 import { db } from '@/lib/db'
-import { documentIndex, importFile, saveDocument } from '@/lib/documents'
+import { type documentIndex, importFile, saveDocument } from '@/lib/documents'
 import { makeSource } from '@/lib/sources'
-import { TitlePrint } from './Print'
 
 function Reader({ id, name }: { id: string; name: string }) {
   const doc = useLiveQuery(() => db.documents.get(id), [id])
@@ -76,16 +75,32 @@ function Reader({ id, name }: { id: string; name: string }) {
   )
 }
 
-export function SourceLibrary() {
-  const docs = useLiveQuery(documentIndex)
-  const [filter, search] = useState('')
-  const [active, open] = useState('')
+export function SourceLibrary({
+  docs,
+  searching,
+  clearSearch,
+  active,
+}: {
+  docs?: Awaited<ReturnType<typeof documentIndex>>
+  searching: boolean
+  clearSearch: () => void
+  active: string | null
+}) {
+  const selected = useRef<HTMLElement>(null)
+  const found = docs?.some((doc) => doc.id === active)
+  useEffect(() => {
+    if (found) selected.current?.scrollIntoView({ block: 'nearest' })
+  }, [active, found])
+  function open(id: string) {
+    const url = '/library?tab=sources' + (id ? '&source=' + encodeURIComponent(id) : '')
+    window.history.replaceState(null, '', url)
+  }
+  const [editing, edit] = useState(false)
   const [notes, write] = useState('')
   const [title, name] = useState('')
   const [busy, setBusy] = useState(false)
   const [status, notify] = useState('')
   const [deleting, confirm] = useState('')
-  const matches = docs?.filter((d) => d.name.toLowerCase().includes(filter.trim().toLowerCase()))
   async function add(files?: File[]) {
     if (busy || files?.length === 0) return
     setBusy(true)
@@ -101,8 +116,9 @@ export function SourceLibrary() {
         if (!file) {
           name('')
           write('')
+          edit(false)
         }
-        search('')
+        clearSearch()
       } catch (e) {
         messages.push(
           e instanceof Error && e.name === 'Error'
@@ -115,8 +131,7 @@ export function SourceLibrary() {
     setBusy(false)
   }
   return (
-    <div className="page">
-      <TitlePrint kind="sources" />
+    <div className="stack">
       <section className="shelfIntro stack">
         <div className="row">
           <label className="sourcePick">
@@ -135,10 +150,11 @@ export function SourceLibrary() {
               }}
             />
           </label>
-          <small>PDF, EPUB, DOCX, TXT or Markdown · 20 MB each</small>
+          <button className="outline" aria-expanded={editing} onClick={() => edit(!editing)}>
+            {editing ? 'Hide notes' : '+ Save notes'}
+          </button>
         </div>
-        <details>
-          <summary>+ Save notes</summary>
+        {editing && (
           <form
             className="stack"
             onSubmit={(e) => {
@@ -166,34 +182,31 @@ export function SourceLibrary() {
               Save notes
             </button>
           </form>
-        </details>
+        )}
         <small>
-          Only the extracted text stays in this browser, outside your Library backup. Keep your
-          originals. Engines can’t browse the web. They receive selected excerpts when you submit a
-          request with a source attached.
+          PDF, EPUB, DOCX, TXT or Markdown · 20 MB each
+          <br />
+          Saved in this browser only. Backups exclude source text.
         </small>
         <div role="status">{busy ? 'Turning pages…' : status}</div>
       </section>
       <section>
-        <div className="between shelfHeading">
-          <h2>Your shelf · {docs?.length ?? 0}</h2>
-          <input
-            aria-label="Search source titles"
-            type="search"
-            placeholder="Search titles…"
-            value={filter}
-            onChange={(e) => search(e.target.value)}
-          />
-        </div>
-        {matches?.length === 0 && (
+        {active && found === false && !searching && (
+          <p role="status">This source isn’t saved in this browser.</p>
+        )}
+        {docs?.length === 0 && (
           <p>
-            {docs?.length
-              ? 'No matches. Try a shorter title.'
+            {searching
+              ? 'No matching source titles.'
               : 'Start with the paper you’ve had open in a tab for three weeks.'}
           </p>
         )}
-        {matches?.map((doc) => (
-          <article key={doc.id} className="shelfRow stack">
+        {docs?.map((doc) => (
+          <article
+            key={doc.id}
+            ref={doc.id === active ? selected : null}
+            className="shelfRow stack"
+          >
             <div className="between">
               <button
                 className="docName"
@@ -218,6 +231,7 @@ export function SourceLibrary() {
                   onClick={async () => {
                     try {
                       await db.documents.delete(doc.id)
+                      if (active === doc.id) open('')
                       notify('Removed · ' + doc.name)
                       confirm('')
                     } catch {

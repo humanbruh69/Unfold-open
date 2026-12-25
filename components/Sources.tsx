@@ -124,7 +124,7 @@ function Picker({ state, disabled }: { state: SourceState; disabled: boolean }) 
       {matches?.length === 0 && (
         <p>{docs?.length ? 'No matching titles.' : 'Save an attachment to reuse it here.'}</p>
       )}
-      <Link href="/sources">Manage Source Library →</Link>
+      <Link href="/library?tab=sources">Manage saved sources →</Link>
     </div>
   )
 }
@@ -168,8 +168,8 @@ export function Sources({
           </small>
           {selected.length > 0 && (
             <small>
-              Save keeps the extracted text in your browser’s{' '}
-              <Link href="/sources">Source Library</Link>. Other attachments are temporary.
+              Save to <Link href="/library?tab=sources">Library → Sources</Link> to reuse the text
+              in this browser. Other attachments are temporary.
             </small>
           )}
           {selected.map((file, i) => (
@@ -179,13 +179,23 @@ export function Sources({
                 {file.id} · {file.name}
               </span>
               {state.files[i].id ? (
-                <small>Saved</small>
+                <small>
+                  <Link
+                    href={{
+                      pathname: '/library',
+                      query: { tab: 'sources', source: state.files[i].id },
+                    }}
+                    aria-label={'View ' + file.name + ' in Library'}
+                  >
+                    Saved
+                  </Link>
+                </small>
               ) : (
                 <button
                   type="button"
                   disabled={disabled}
                   onClick={() => state.save(i)}
-                  aria-label={'Save ' + file.name + ' to Source Library'}
+                  aria-label={'Save ' + file.name + ' to Library'}
                 >
                   Save
                 </button>

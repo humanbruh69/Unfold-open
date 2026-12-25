@@ -22,7 +22,7 @@ import {
 import { Sources, useSources } from './Sources'
 import { Notation } from './Notation'
 import { useJob } from './Job'
-import { TitlePrint } from './Print'
+import { CrossHeading } from './Print'
 
 const runLink = (id: string) => '/cross?run=' + id
 const labels = { solid: 'Solid', partial: 'Almost there', revisit: 'Take another look' }
@@ -38,7 +38,7 @@ export function Cross({ lesson, source, run }: { lesson?: string; source?: strin
     return <div className="page">Turning pages…</div>
   return (
     <div className="page">
-      <TitlePrint kind="cross" />
+      <CrossHeading />
       {(run || (lesson && !entry)) && (
         <p role="alert">That session or lesson isn’t saved in this browser.</p>
       )}

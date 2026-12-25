@@ -22,11 +22,21 @@ The homepage at `/` introduces the learning tools, with an explorable brain, lin
 
 **What are we learning today?** opens **Learn** at `/learn`. **Continue learning** returns to the saved step in your most recent unfinished lesson. Start typing a new question and matching lessons replace that shortcut. Reopening a lesson uses no Gemini quota.
 
-Draft your own question and attach sources before connecting an engine. **Lesson options** lets you set the length and teaching style. **From basics** (First Principles) builds an explanation one fact at a time. **Plain language** uses everyday examples. **Visual** asks for a figure and **Practice questions** tests what you know. Find all styles and reasoning settings under **Settings → Lesson defaults**. Select **Generate lesson** to send your prompt.
+Draft your own question and attach sources before connecting an engine. **Lesson options** lets you set the length and teaching style. **From basics** (First Principles) builds an explanation one fact at a time. **Plain language** uses everyday examples. **Visual** asks for a figure and **Practice questions** tests what you know. Tap the engine name in the top right to change the engine or thinking mode. Find all teaching styles under **Settings → Lesson defaults**. Select **Generate lesson** to send your prompt.
 
 In **Discover** at `/discover`, pick any of six starter questions to edit in Learn. Turn on **Dynamic discovery** to see your last generated questions or request a new set. Optionally enter a topic or expand **Filters**. **Generate questions** or **New questions** asks Gemini for six ideas using your topic, filters, recent lesson topics and titles to avoid repeating. Browsing and switching modes use no Gemini quota. Queue a suggestion for later or select **Generate lesson** to send a separate request.
 
 Opening a queued question from Workspace fills in the Learn prompt without generating anything. Keep the suggested difficulty and duration or select **Use my settings**. Editing the question switches to your own settings. Completing generation with the original question clears it from the queue.
+
+## Library
+
+Open **Library** in the sidebar or phone dock. One search filters all three tabs, and each tab shows its result count. Your search stays in the browser as you move between tabs.
+
+- **Lessons** at `/library` searches titles, topics, subjects, collections, notes, saved concepts and highlights. Open **Filters** to pick a collection or sort by title. Each lesson’s options include collection editing, Markdown export, review card generation and deletion.
+- **Labs** at `/library?tab=labs` searches lab titles and prompts. Select a saved experiment or revision to run it again.
+- **Sources** at `/library?tab=sources` searches titles. Open **View text** to search passages inside a document. The old `/sources` address opens this tab.
+
+Select **Backups** on any tab to export or import a JSON backup of the whole library. Search and filters never narrow the export. Keep your original source files. The backup excludes saved source text, cross-questioning sessions and keys.
 
 ## Rabbit Hole Mode
 
@@ -53,6 +63,8 @@ Neurons are fictional points for learning activity. Each browser starts at 1,000
 5. models.list does not expose billing status. A validated key starts in free access. To enable paid profiles, explicitly verify with a Neon generation capped at one output token (potential charge), or declare billing manually. Access is scoped to the current app session. The API remains authoritative. A zero free-tier quota response re-locks paid profiles. Ordinary rate limits and daily caps are surfaced without background retries.
 6. Choose a topic or a seed. Reopening in Library uses IndexedDB. Stop cancels local streaming, but cannot guarantee cancellation of Google processing or charges. An invalid JSON response can incur one additional repair call.
 
+The button at the top right shows the current engine and thinking mode. Before connecting a key, tap **Add engine** to see both selectors. After connecting, tap the pair of names, such as **Helium · Standard**. Changes save immediately in this browser. Selecting a setting uses no generation tokens. **Manage key** opens storage and billing controls. Paid auto-routing can override the selected engine. The Lab builder keeps its own compatible engine list.
+
 The loading text changes with the task. A 503 service outage shows “Our engines are frying. Try again later.” Retry submits the original request again, including any attached passages. To change the material, submit an edited request.
 
 ## Sources
@@ -65,7 +77,7 @@ When you generate a lesson, send a question, start cross-questioning or build a 
 
 ## Read it. Defend it.
 
-**Source Library** at `/sources` stores the extracted text of books, papers and named notes in this browser’s IndexedDB. Keep your originals. Search by title, open **View text** to rename or find a passage, or choose **Lesson**, **Lab** or **Cross-question me** to attach the source to a new prompt. No engine runs until you submit. In any composer, open **Sources → Use saved sources** to reuse material. Removing an attachment leaves the library copy intact. Deleting a library copy leaves open attachments and previously generated answers intact.
+**Library → Sources** stores the extracted text of books, papers and named notes in this browser’s IndexedDB. Keep your originals. Search by title, open **View text** to rename or find a passage, or choose **Lesson**, **Lab** or **Cross-question me** to attach the source to a new prompt. No engine runs until you submit. In any composer, open **Sources → Use saved sources** to reuse material. Removing an attachment leaves the library copy intact. Deleting a library copy leaves open attachments and previously generated answers intact.
 
 **Cross-questioning** at `/cross` also works from **⋯ → Cross-question me** in a lesson. It sends the title and up to four short concept definitions from that lesson. You can inspect these before starting. Describe your topic or claim and optionally attach sources. The first request generates an opening question and compact grading criteria. Each answer triggers a single request for feedback and the next question or final takeaway. A malformed response may trigger one repair request. Follow-ups use the criteria, current question, answer and a brief history instead of resending the full source selection. Check feedback and citations against your originals.
 

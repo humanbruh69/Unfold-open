@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import Palette from './Palette'
 import {
-  Files,
   MessagesSquare,
   Menu,
   ArrowUpRight,
@@ -25,17 +24,15 @@ import {
 } from 'lucide-react'
 import { MotionConfig } from 'motion/react'
 import { defaults, useApp, set, openDrawer } from '@/lib/store'
-import { connected, model } from '@/lib/ai/models'
 import { validate } from '@/lib/ai/client'
 import { db } from '@/lib/db'
-import { Badge, KeyCenter, Ladder, Locked } from './Models'
+import { Badge, EngineControls, KeyCenter, Locked } from './Models'
 const pages = [
   ['Workspace', '/app', LayoutDashboard],
   ['Learn', '/learn', BookOpen],
   ['Discover', '/discover', Compass],
   ['Lab', '/lab', FlaskConical],
   ['Library', '/library', Library],
-  ['Source Library', '/sources', Files],
   ['Cross-questioning', '/cross', MessagesSquare],
   ['Passport', '/passport', BookUser],
   ['Atlas', '/atlas', Orbit],
@@ -87,7 +84,7 @@ function Navigation({ path }: { path: string }) {
 
 const titles = {
   key: 'Engine access',
-  models: 'Choose an engine',
+  models: 'Engine and thinking mode',
   locked: 'Paid engines',
   menu: 'Navigation',
   '': '',
@@ -137,7 +134,7 @@ export function Drawer({
 }
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname(),
-    { p, drawer, tier } = useApp()
+    { p, drawer } = useApp()
   useEffect(() => {
     init ??= boot()
   }, [])
@@ -202,15 +199,6 @@ export function Shell({ children }: { children: ReactNode }) {
               </div>
               <div className="rightNav">
                 <Palette />
-                {connected(tier) && (
-                  <button
-                    className="miniModel"
-                    title="Switch engine"
-                    onClick={() => openDrawer('models')}
-                  >
-                    {model(p.symbol).symbol}
-                  </button>
-                )}
                 <Badge />
               </div>
             </header>
@@ -239,11 +227,11 @@ export function Shell({ children }: { children: ReactNode }) {
           {drawer === 'menu' ? (
             <Navigation path={path} />
           ) : drawer === 'models' ? (
-            <Ladder full />
+            <EngineControls />
           ) : drawer === 'locked' ? (
             <Locked />
           ) : (
-            <KeyCenter />
+            <KeyCenter quick />
           )}
         </Drawer>
       )}

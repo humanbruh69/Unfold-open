@@ -24,8 +24,8 @@
 **Why does graphite leave a mark on paper while diamond can cut glass?** Both are carbon. Start with the atoms.
 
 1. **Look closer.** Open **Lab → Pre-made previews → Carbon in 3D**. Switch between graphite and diamond. Tap an atom away from the edges and count its neighbors. Which structure has layers?
-2. **Bring receipts.** Save a textbook chapter in **Source Library**. Attach it to a lesson and ask how those bonds explain the difference. Preview the passages before you send them.
-3. **Defend your take.** In the lesson, choose **Cross-question me**. You get five rounds. A solid answer earns a harder question. A gap gets a follow-up. Come back later to see where your explanation changed.
+2. **Bring receipts.** Save a textbook chapter in **Library → Sources**. Attach it to a lesson and ask how those bonds explain the difference. Preview the passages before you send them.
+3. **Defend your take.** In the lesson, choose **⋯ → Cross-question me**. You get five rounds. A solid answer earns a harder question. A gap gets a follow-up. Come back later to see where your explanation changed.
 
 **All five previews work without a key.** Try Curve lab, Free fall, Wave explorer, Coordinate geometry or Carbon in 3D. Generating a lesson, building a custom lab and cross-questioning use your own Gemini key.
 
@@ -44,6 +44,8 @@ Open [localhost:3000](http://localhost:3000) or jump straight to the [lab galler
 
 To generate content, open **Learn → Add engine**, enter a [Gemini API key](https://aistudio.google.com/apikey) and select **Start engine**. UNFOLD calls each Gemini model an *engine*. Availability, quotas and charges depend on your Google project. [Check engine settings and costs →](docs/guide.md#start-an-engine)
 
+The top-right button shows your engine and thinking mode together. Tap **Helium · Standard** to change either one. Select **Manage key** there to change storage or remove your key.
+
 ## Deploy on Vercel
 
 [Import this repository into Vercel](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fhumanbruh69%2FUnfold-open), keep the **Next.js** preset and select **Deploy**. For automatic deployments from your own commits, fork the repository and import your fork.
@@ -57,7 +59,8 @@ Each visitor supplies their own key in the browser. **Keep API keys out of the r
 | Pick up where you left off | **Learn** | Choose **Continue learning** to return to your saved step. Use **Ask** for a follow-up as you read. |
 | Plan your session | **Workspace** | Check due cards, queued questions and saved labs. |
 | Follow an unexpected question | **Discover** | Browse six starter questions for free or turn on **Dynamic discovery** and request a fresh set from Gemini. |
-| Work from your own reading | **Source Library** | Save a PDF, EPUB, DOCX, Markdown file or plain text. Attach up to three sources at once. |
+| Find saved work | **Library** | Search once and switch between Lessons, Labs and Sources. The numbers show how many matches are in each tab. |
+| Work from your own reading | **Library → Sources** | Save a PDF, EPUB, DOCX, Markdown file or plain text. Attach up to three sources at once. |
 | See the math | **Learn** | Ask for a labeled triangle, a worked equation or a comparison table. |
 | Change the rules | **Lab** | Ask for a falling ball with adjustable gravity and a live speed reading. |
 | Connect two ideas | **Atlas** | Pick two concepts and trace the shortest path between them. |
@@ -70,7 +73,7 @@ Each visitor supplies their own key in the browser. **Keep API keys out of the r
 
 - **Your key.** The browser talks directly to Google. **Remember in browser** is on by default. Choose **Session only** for the current tab. Scripts on the same site can read browser storage. Use **Wipe key** to remove the stored key.
 - **Your sources.** UNFOLD extracts text locally. Engines cannot browse the web. When you submit a request with sources attached, Google receives the source names and up to 8,000 characters of selected text in total, along with the prompt. Avoid sensitive material.
-- **Your progress.** Data stays in this browser for this site. Before clearing site data or switching domains, use **Library → Export JSON**. Keep your original documents. Backups omit keys, saved source text and cross-questioning sessions, but can include notes, source names and quotations.
+- **Your progress.** Data stays in this browser for this site. Before clearing site data or switching domains, use **Library → Backups → Export JSON**. Keep your original documents. Backups omit keys, saved source text and cross-questioning sessions, but can include notes, source names and quotations.
 
 ## Under the hood
 

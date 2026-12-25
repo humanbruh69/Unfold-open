@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 
 // A fan of pages and a question mark printed in offset layers.
-function Plate({ book = false }: { book?: boolean }) {
+export function Plate({ book = false }: { book?: boolean }) {
   return (
     <svg className="printPlate" viewBox="0 0 210 160" aria-hidden="true">
       {book ? (
@@ -49,32 +49,30 @@ function Plate({ book = false }: { book?: boolean }) {
   )
 }
 
-export function TitlePrint({ kind }: { kind: 'sources' | 'cross' }) {
-  const book = kind === 'sources'
+export function CrossHeading() {
   return (
     <div className="printHeading">
       <div>
-        <strong className="mono">{book ? '01 / Bring receipts' : '02 / Defend your take'}</strong>
+        <strong className="mono">02 / Defend your take</strong>
         <h1>
-          {book ? 'Source Library' : 'Cross-questioning'}
+          Cross-questioning
           <i>.</i>
         </h1>
         <p>
-          {book
-            ? 'Give your engine something to read. Save a book or paper once. Use it in lessons, labs and questions.'
-            : 'Five rounds. No multiple choice. The engine follows your reasoning and pushes harder when you nail it.'}
+          Five rounds. No multiple choice. The engine follows your reasoning and pushes harder when
+          you nail it.
         </p>
       </div>
-      <Plate book={book} />
+      <Plate />
     </div>
   )
 }
 export function Campaign() {
   return (
     <section className="campaign" aria-label="Read it. Defend it.">
-      <Link href="/sources">
+      <Link href="/library?tab=sources">
         <div className="between mono">
-          <span>01 / Source Library</span>
+          <span>01 / Library · Sources</span>
           <ArrowUpRight />
         </div>
         <Plate book />

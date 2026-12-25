@@ -53,7 +53,8 @@ export default function Palette() {
     ].map((s) =>
       jump(s, s === 'Homepage' ? '/' : s === 'Workspace' ? '/app' : '/' + s.toLowerCase())
     ),
-    jump('Source Library', '/sources'),
+    jump('Saved labs', '/library?tab=labs', 'Library'),
+    jump('Sources', '/library?tab=sources', 'Library'),
     jump('Cross-questioning', '/cross'),
     jump('Create a lab with Gemini', '/lab'),
     jump('Pre-made previews', '/lab/tools'),

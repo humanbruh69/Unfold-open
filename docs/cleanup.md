@@ -6,6 +6,8 @@
 
 | Where | What was getting in the way | What you see now |
 | --- | --- | --- |
+| Library | Saved sources had a separate destination. | Lessons, Labs and Sources share one search. Backups are available from every tab. |
+| Header | Switching engines on a phone took several taps, and thinking mode was buried in Settings. | Tap the engine name and current mode in the top right to change either one. |
 | Reader | You had to scroll past learning tools to reach the next step. | Previous, Ask and Continue stay together. On phones they replace the app navigation while you read. |
 | Reader | The Learning tools panel offered 14 actions in one place. | Ask offers three common prompts. The ⋯ menu holds extra prompts, cross-questioning, labs, highlighting and usage details. |
 | Reader | Gemini tutor sounded like a second product. | Ask uses the connected engine and the current lesson step. |
@@ -22,7 +24,7 @@
 
 ## What the settings actually do
 
-**Style** tells the engine how to teach. **Reasoning** changes how it approaches the answer and the thinking budget it requests where supported. **Length** is a target reading time. It never starts a countdown. **Difficulty** describes how much prior knowledge a suggested lesson assumes.
+**Style** tells the engine how to teach. **Thinking mode** changes the instructions and the reasoning level requested from supported engines. **Length** is a target reading time. It never starts a countdown. **Difficulty** describes how much prior knowledge a suggested lesson assumes.
 
 For example, **From basics** starts a lesson on floating ice with what density means. It then compares equal masses of water and ice, explains how freezing changes volume and asks which sample is less dense.
 
@@ -49,10 +51,8 @@ Changing these settings or toggling Dynamic discovery does not request content. 
 
 These are recommendations. The controls below still work as before.
 
-1. **Library and Source Library** — Put saved lessons, labs and sources under one Library with tabs. Keep direct links to saved documents.
-2. **Desk and Workspace** — Use one name for the dashboard on phones and desktop.
-3. **Rabbit Hole, Chaos and Discover** — Reserve “rabbit hole” for discovering questions. Merge the two overlapping teaching styles if learners rarely use them separately.
-4. **Reasoning presets** — Offer an automatic default and keep the seven technical choices in an advanced section. Explain how higher settings can affect cost.
-5. **Confidence slider** — Make it optional after an answer so the question comes first. Keep it available for learners tracking confidence against accuracy.
-6. **Usage details** — Keep token counts and model IDs in the usage inspector. Show cost warnings and errors where people can act on them.
-7. **Settings** — Collapse custom pricing, paid routing and engine diagnostics until requested. Keep key storage, removal and privacy controls easy to find.
+1. **Desk and Workspace** — Use one name for the dashboard on phones and desktop.
+2. **Rabbit Hole, Chaos and Discover** — Reserve “rabbit hole” for discovering questions. Merge the two overlapping teaching styles if learners rarely use them separately.
+3. **Confidence slider** — Make it optional after an answer so the question comes first. Keep it available for learners tracking confidence against accuracy.
+4. **Usage details** — Keep token counts and model IDs in the usage inspector. Show cost warnings and errors where people can act on them.
+5. **Settings** — Collapse custom pricing, paid routing and engine diagnostics until requested. Keep key storage, removal and privacy controls easy to find.

@@ -598,10 +598,6 @@ body:has(.focused) :is(header, footer.wrap) {
   .badge {
     padding-inline: 4px;
   }
-  .badge:has(.online) {
-    max-width: 86px;
-    font-size: 9px;
-  }
   .figure figcaption.mono {
     font-size: 8px;
   }

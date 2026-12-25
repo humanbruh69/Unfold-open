@@ -203,8 +203,7 @@ nav {
 .rightNav {
   gap: 19px;
 }
-.badge,
-.miniModel {
+.badge {
   border: 1px solid;
   padding: 9px 12px;
   gap: 9px;
@@ -217,9 +216,6 @@ nav {
 }
 .badge .online {
   background: #479233;
-}
-.miniModel {
-  padding: 5px 9px;
 }
 .menu {
   display: none;
@@ -640,8 +636,7 @@ summary {
   .rightNav {
     gap: 12px;
   }
-  .rightNav a:not(.settingLink),
-  .miniModel {
+  .rightNav a:not(.settingLink) {
     display: none;
   }
   .tile {
@@ -898,13 +893,6 @@ blockquote,
   padding: 24px;
   border-left: 3px solid var(--accent);
   background: var(--wash);
-}
-.libraryItem {
-  padding: 24px 0;
-  border-top: 1px solid;
-}
-.libraryItem .tag {
-  margin-bottom: 10px;
 }
 .import {
   position: relative;

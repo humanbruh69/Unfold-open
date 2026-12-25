@@ -29,21 +29,179 @@ import {
 import { modes } from '@/lib/ai/skills'
 import { useJob } from './Job'
 export function Badge() {
-  const tier = useApp((s) => s.tier)
+  const { p, tier } = useApp()
+  const ok = connected(tier)
+  const status = paid(tier)
+    ? 'Gemini paid'
+    : ok
+      ? 'Gemini free'
+      : tier === 'validating'
+        ? 'Starting…'
+        : tier === 'invalid'
+          ? 'Fix engine'
+          : 'Add engine'
+  const engine = model(p.symbol)
+  const name = p.auto && paid(tier) ? 'Auto' : engine.name
   return (
-    <button className="badge mono" onClick={() => openDrawer('key')}>
-      <span className={connected(tier) ? 'online' : ''} />
-      {paid(tier)
-        ? 'Gemini paid'
-        : tier === 'free'
-          ? 'Gemini free'
-          : tier === 'validating'
-            ? 'Starting…'
-            : tier === 'invalid'
-              ? 'Fix engine'
-              : 'Add engine'}
+    <button
+      className="badge mono"
+      aria-haspopup="dialog"
+      aria-label={status + ' · Engine and thinking mode · ' + name + ' · ' + p.thinking}
+      title={status + ' · Change engine and thinking mode'}
+      onClick={() => openDrawer(ok ? 'models' : 'key')}
+    >
+      <span className={ok ? 'online' : ''} />
+      {ok ? (
+        <strong className="engineSummary">
+          {name}
+          <b>
+            <Brain size={14} />
+            {p.thinking}
+          </b>
+        </strong>
+      ) : (
+        <strong className="engineSetup">
+          {status}
+          <small>
+            {name} · {p.thinking}
+          </small>
+        </strong>
+      )}
       <ChevronDown size={14} />
     </button>
+  )
+}
+
+const modeHint: Record<Mode, string> = {
+  Reflex: 'Get the main idea in a few lines.',
+  Standard: 'Get a structured explanation, an analogy and a quick check.',
+  Deep: 'Work through the reasoning and equations step by step.',
+  Overthink: 'Check assumptions, exceptions and possible mistakes.',
+  Dialectic: 'Compare the strongest arguments on both sides.',
+  Research: 'Examine the evidence, its limits and open questions. No web search.',
+  Adaptive: 'Adjust depth as you answer questions and use hints.',
+}
+
+function ThinkingPicker() {
+  const { p, adaptive } = useApp()
+  const engine = model(p.symbol)
+  const resolution = resolveThinkingLevel(engine.modelId || p.custom, p.thinking, adaptive)
+  return (
+    <div className="engineField">
+      <label>
+        <span>
+          <Brain size={16} /> Thinking mode
+        </span>
+        <select
+          aria-label="Thinking mode"
+          value={p.thinking}
+          onChange={(e) => pref({ thinking: e.target.value as Mode })}
+        >
+          {Object.keys(thinking).map((mode) => (
+            <option key={mode}>{mode}</option>
+          ))}
+        </select>
+      </label>
+      <small>{modeHint[p.thinking]}</small>
+      {resolution.clamped && (
+        <small>
+          This engine uses {resolution.level} instead of {resolution.target} reasoning.
+        </small>
+      )}
+      {['high', 'xhigh'].includes(resolution.target) && (
+        <small>Deeper reasoning can take longer and cost more.</small>
+      )}
+    </div>
+  )
+}
+
+export function EngineControls() {
+  const { p, tier, models, drawer } = useApp()
+  const engine = model(p.symbol)
+  const id = engine.modelId || p.custom
+  const automatic = p.auto && paid(tier)
+  const ok = connected(tier)
+  return (
+    <div className="stack engineControls">
+      <div className="engineField">
+        <label>
+          <span>
+            Engine{' '}
+            {ok && <small className="mono">{paid(tier) ? 'Gemini paid' : 'Gemini free'}</small>}
+          </span>
+          <select
+            aria-label="Engine"
+            value={p.symbol}
+            onChange={(e) => {
+              const next = model(e.target.value)
+              if (next.tier === 'paid' && !paid(tier)) {
+                openDrawer('locked')
+                return
+              }
+              pref({ symbol: next.symbol })
+            }}
+          >
+            {(['free', 'paid'] as const).map((group) => (
+              <optgroup key={group} label={group === 'free' ? 'Free' : 'Paid'}>
+                {MODEL_REGISTRY.filter((m) => m.tier === group).map((m) => (
+                  <option key={m.symbol} value={m.symbol} disabled={!ok && m.tier === 'paid'}>
+                    {m.name} · {m.profile}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        {engine.symbol === 'U' && paid(tier) ? (
+          <>
+            <input
+              aria-label="Custom engine ID"
+              list="quickEngineIds"
+              placeholder="gemini-…"
+              value={p.custom}
+              onChange={(e) => pref({ custom: e.target.value.trim() })}
+            />
+            <datalist id="quickEngineIds">
+              {Object.keys(models)
+                .filter((key) => key.startsWith('gemini-'))
+                .map((key) => (
+                  <option key={key}>{key}</option>
+                ))}
+            </datalist>
+          </>
+        ) : (
+          <small>{id}</small>
+        )}
+        {engine.symbol === 'U' && !/^gemini-[\w.-]+$/.test(id) && (
+          <small role="status">Enter a valid Gemini engine ID before generating.</small>
+        )}
+        {ok && id && !models[id] && (
+          <small role="status">Your key didn’t list this engine. It may be unavailable.</small>
+        )}
+        {automatic && (
+          <label>
+            <input type="checkbox" checked onChange={() => pref({ auto: false })} />
+            Auto-routing may override this engine.
+          </label>
+        )}
+      </div>
+      <ThinkingPicker />
+      {!ok && drawer === 'models' && (
+        <button className="primary" onClick={() => openDrawer('key')}>
+          Add engine <ArrowRight size={17} />
+        </button>
+      )}
+      {ok && (
+        <div className="between">
+          <button className="outline" onClick={() => openDrawer('key')}>
+            <KeyRound size={16} /> Manage key
+          </button>
+          <button className="primary" onClick={() => openDrawer('')}>
+            Done <Check size={17} />
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
 export function KeyForm() {
@@ -359,9 +517,7 @@ export function Modes({
   showDuration?: boolean
   advanced?: boolean
 }) {
-  const { p, adaptive } = useApp()
-  const m = model(p.symbol),
-    resolution = resolveThinkingLevel(m.modelId || p.custom, p.thinking, adaptive)
+  const { p } = useApp()
   const l = modes.find((m) => m.name === p.learning) ?? modes[0]
   const choices = advanced
     ? modes
@@ -405,45 +561,24 @@ export function Modes({
           ? 'Start with the basic facts, then build the explanation one step at a time.'
           : l.description + ' ' + l.progression}
       </small>
-      {advanced && (
-        <>
-          <label className="pick">
-            <Brain size={16} /> Reasoning
-            <select
-              aria-label="Thinking mode"
-              value={p.thinking}
-              onChange={(e) => pref({ thinking: e.target.value as Mode })}
-            >
-              {Object.keys(thinking).map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
-          </label>
-          <div className="mono">
-            Gemini reasoning · {resolution.level}
-            {resolution.clamped ? ' · clamped from ' + resolution.target : ''}
-          </div>
-          {p.symbol === 'U' && m.modelId === '' && !/^gemini-[\w.-]+$/.test(p.custom) && (
-            <small>Set a valid Gemini engine in Settings.</small>
-          )}
-        </>
-      )}
-      {resolution.target === 'xhigh' && (
-        <small>Extra reasoning can multiply wait time and output costs.</small>
-      )}
+      {advanced && <ThinkingPicker />}
     </div>
   )
 }
-export function KeyCenter() {
+export function KeyCenter({ quick = false }: { quick?: boolean }) {
+  const tier = useApp((s) => s.tier)
   return (
     <div className="stack">
+      {quick && !connected(tier) && <EngineControls />}
       <KeyForm />
       <Privacy />
       <hr />
       <Billing />
-      <button className="outline" onClick={() => openDrawer('models')}>
-        <CircleHelp size={17} /> Explore engines
-      </button>
+      {(!quick || connected(tier)) && (
+        <button className="outline" onClick={() => openDrawer('models')}>
+          <CircleHelp size={17} /> Engine and thinking mode
+        </button>
+      )}
     </div>
   )
 }
