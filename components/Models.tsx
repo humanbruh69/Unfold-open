@@ -8,7 +8,6 @@ import {
   EyeOff,
   KeyRound,
   LockKeyhole,
-  MoveUpRight,
   Info,
   Check,
   Brain,
@@ -41,7 +40,8 @@ export function Badge() {
           ? 'Fix engine'
           : 'Add engine'
   const engine = model(p.symbol)
-  const name = p.auto && paid(tier) ? 'Auto' : engine.name
+  const automatic = p.auto && paid(tier)
+  const name = automatic ? 'Auto' : engine.name
   return (
     <button
       className="badge mono"
@@ -50,7 +50,14 @@ export function Badge() {
       title={status + ' · Change engine and thinking mode'}
       onClick={() => openDrawer(ok ? 'models' : 'key')}
     >
-      <span className={ok ? 'online' : ''} />
+      {ok && !automatic ? (
+        <span className="elementMark" aria-hidden="true">
+          <sup>{engine.atomic}</sup>
+          {engine.symbol}
+        </span>
+      ) : (
+        <span className={ok ? 'online' : ''} />
+      )}
       {ok ? (
         <strong className="engineSummary">
           {name}
@@ -124,34 +131,14 @@ export function EngineControls() {
   return (
     <div className="stack engineControls">
       <div className="engineField">
-        <label>
-          <span>
-            Engine{' '}
-            {ok && <small className="mono">{paid(tier) ? 'Gemini paid' : 'Gemini free'}</small>}
-          </span>
-          <select
-            aria-label="Engine"
-            value={p.symbol}
-            onChange={(e) => {
-              const next = model(e.target.value)
-              if (next.tier === 'paid' && !paid(tier)) {
-                openDrawer('locked')
-                return
-              }
-              pref({ symbol: next.symbol })
-            }}
-          >
-            {(['free', 'paid'] as const).map((group) => (
-              <optgroup key={group} label={group === 'free' ? 'Free' : 'Paid'}>
-                {MODEL_REGISTRY.filter((m) => m.tier === group).map((m) => (
-                  <option key={m.symbol} value={m.symbol} disabled={!ok && m.tier === 'paid'}>
-                    {m.name} · {m.profile}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
+        <div className="between engineCaption">
+          <h3>Engine</h3>
+          {ok && <small className="mono">{paid(tier) ? 'Gemini paid' : 'Gemini free'}</small>}
+        </div>
+        <Ladder />
+        <strong aria-live="polite">
+          {engine.name} · {engine.profile}
+        </strong>
         {engine.symbol === 'U' && paid(tier) ? (
           <>
             <input
@@ -401,28 +388,20 @@ export function Locked() {
   )
 }
 export function Ladder({ full = false }: { full?: boolean }) {
-  const { p, tier, models, drawer } = useApp()
+  const { p, tier, models } = useApp()
   function choose(m: (typeof MODEL_REGISTRY)[number]) {
     if (m.tier === 'paid' && !paid(tier)) {
       openDrawer('locked')
       return
     }
-    if (m.symbol === 'U' && !p.custom) {
-      if (!full) openDrawer('models')
+    if (full && m.symbol === 'U' && !p.custom) {
       document.getElementById('custom')?.focus()
       return
     }
     pref({ symbol: m.symbol })
-    if (drawer === 'models') openDrawer('')
   }
   return (
-    <div className={full ? 'stack matrix' : 'ladder'}>
-      {!full && (
-        <button className="between mono ladderHeader" onClick={() => openDrawer('models')}>
-          Engines
-          <MoveUpRight size={16} />
-        </button>
-      )}
+    <div className={full ? 'stack matrix' : 'elementGrid'} role="group" aria-label="Engine">
       <div className="tiers">
         {['free', 'paid'].map((t) => (
           <div key={t} className="tier">
@@ -442,9 +421,12 @@ export function Ladder({ full = false }: { full?: boolean }) {
                   title={m.name + ' · ' + (m.modelId || 'Custom')}
                   onClick={() => choose(m)}
                   aria-label={m.name + ' ' + m.tier}
+                  aria-pressed={p.symbol === m.symbol}
+                  disabled={!full && !connected(tier) && m.tier === 'paid'}
                 >
                   <span>{m.atomic}</span>
                   {m.symbol}
+                  {!full && <small>{m.name}</small>}
                 </button>
               ))}
             </div>

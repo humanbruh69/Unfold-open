@@ -237,7 +237,7 @@ test('key → lesson → tutor → discovery → atlas → recall → telemetry 
 test('paid probe denial and opt-in verification', async ({ page }) => {
   await setup(page)
   await page.locator('.badge').click()
-  await page.getByLabel('Engine', { exact: true }).selectOption('Ne')
+  await page.getByRole('button', { name: 'Neon paid' }).click()
   await page.getByText('Verify Paid Access').click()
   await expect(page.getByRole('alert')).toContainText('zero free quota')
   await page.getByText('Verify Paid Access').click()
@@ -245,7 +245,7 @@ test('paid probe denial and opt-in verification', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(page.locator('.badge')).toHaveAccessibleName(/Gemini paid/i)
   await page.locator('.badge').click()
-  await page.getByLabel('Engine', { exact: true }).selectOption('Ne')
+  await page.getByRole('button', { name: 'Neon paid' }).click()
   await expect(page.locator('.engineSummary')).toContainText('Neon')
 })
 for (const width of [320, 375, 768, 1440])
@@ -859,7 +859,10 @@ test('Engine key language, spinner verbs and 503 feedback', async ({ page }) => 
   await expect(page.locator('.badge')).toContainText('Add engine')
   await page.locator('.badge').click()
   await expect(page.getByRole('heading', { name: 'Add a key to start the engine' })).toBeVisible()
-  await expect(page.getByLabel('Engine', { exact: true })).toHaveValue('He')
+  await expect(page.getByRole('button', { name: 'Helium free' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
   await expect(page.getByLabel('Thinking mode', { exact: true })).toHaveValue('Standard')
   await page.keyboard.press('Escape')
   await setup(page)
@@ -1242,7 +1245,9 @@ test('Header changes engine and thinking together and uses the saved choices on 
   await expect(control).toHaveAccessibleName(/Helium · Standard/)
   await control.click()
   const drawer = page.getByRole('dialog')
-  await drawer.getByLabel('Engine', { exact: true }).selectOption('H')
+  await drawer.getByRole('button', { name: 'Hydrogen free' }).click()
+  await expect(drawer.locator('.tile')).toHaveCount(8)
+  await expect(drawer.locator('.tile.selected')).toHaveAccessibleName('Hydrogen free')
   await drawer.getByLabel('Thinking mode').selectOption('Deep')
   await expect(drawer.getByText('gemini-4-hydrogen')).toBeVisible()
   await expect(drawer.getByText(/step by step/)).toBeVisible()
