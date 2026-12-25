@@ -153,32 +153,22 @@ export function Sources({
           <ChevronDown size={15} />
         </summary>
         <div className="sourceBody">
-          <p>
-            Engines can’t search the web. We recommend attaching a paper, book or notes for a deeper
-            explanation.
-          </p>
+          <p>Engines can’t search the web. Add a source for context.</p>
           <small>
-            Files are read on this device. Only selected excerpts and file names go to Google when
-            you{' '}
+            Files are read locally. Google receives names and selected excerpts when you{' '}
             {scope === 'cross'
-              ? 'start the five rounds'
+              ? 'start'
               : scope === 'lab'
-                ? 'build or revise this lab'
+                ? 'build or revise'
                 : scope === 'tutor'
-                  ? 'press Ask tutor'
-                  : 'generate this lesson'}
-            .{' '}
-            {scope === 'cross'
-              ? 'Follow-ups use the engine’s summary of the evidence.'
-              : scope === 'tutor'
-                ? 'Sources stay attached here until removed or you leave the lesson.'
-                : 'Reattach for follow-up questions.'}{' '}
-            {scope !== 'cross' && 'Generated answers and source names can appear in backups. '}Avoid
-            sensitive material.
+                  ? 'send a question'
+                  : 'generate'}
+            .{scope === 'tutor' && ' Sources stay attached until removed or you leave this lesson.'}
+            {scope === 'cross' && ' Follow-ups use a summary of the evidence.'}
           </small>
           {selected.length > 0 && (
             <small>
-              Save keeps the full extracted text in this browser’s{' '}
+              Save keeps the extracted text in your browser’s{' '}
               <Link href="/sources">Source Library</Link>. Other attachments are temporary.
             </small>
           )}
@@ -278,14 +268,19 @@ export function Sources({
               </details>
             </>
           )}
+          <details>
+            <summary>Privacy</summary>
+            <small>
+              Avoid sensitive material. Backups may contain source names and quotations in generated
+              answers.
+            </small>
+          </details>
           {reading && <small role="status">Turning pages…</small>}
           {error && <p role="alert">{error}</p>}
         </div>
       </details>
       {scope === 'lesson' && !selected.length && (
-        <small className="sourceCue">
-          Engines can’t search the web. Attach sources for a deeper explanation.
-        </small>
+        <small className="sourceCue">No web search. Attach sources for better context.</small>
       )}
     </>
   )

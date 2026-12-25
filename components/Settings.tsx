@@ -18,7 +18,8 @@ export function Settings() {
           <h2>Engine room</h2>
           <KeyCenter />
           <hr />
-          <Modes />
+          <h3>Lesson defaults</h3>
+          <Modes advanced />
           <label>
             <input
               type="checkbox"

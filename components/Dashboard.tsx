@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowRight, ArrowUpRight, Layers, CalendarDays, FlaskConical, Compass } from 'lucide-react'
 import { db } from '@/lib/db'
-import { Engraving } from './Engraving'
 import { PassportStrip } from './Passport'
 
 const spiral = (
@@ -36,7 +35,6 @@ export function Dashboard() {
     const timer = setInterval(() => tick(Date.now()), 15000)
     return () => clearInterval(timer)
   }, [])
-  const lessons = useLiveQuery(() => db.lessons.orderBy('viewed').reverse().toArray()) ?? []
   const due = useLiveQuery(
     () =>
       db.cards
@@ -47,8 +45,6 @@ export function Dashboard() {
   )
   const queue = useLiveQuery(() => db.queue.limit(3).toArray()) ?? []
   const labs = useLiveQuery(() => db.labs.orderBy('updated').reverse().limit(3).toArray()) ?? []
-  const recent = lessons.filter((l) => !l.completed).slice(0, 3)
-  const items = recent.length ? recent : lessons.slice(0, 3)
   return (
     <div className="page dashboard">
       <div className="between deskTitle">
@@ -79,36 +75,6 @@ export function Dashboard() {
           <Layers size={19} />
           {due} {due === 1 ? 'card' : 'cards'} due for review <ArrowRight size={19} />
         </Link>
-      )}
-      {items.length > 0 && (
-        <section>
-          <div className="between sectionHead">
-            <h2>{recent.length ? 'Continue learning' : 'Recent lessons'}</h2>
-            <Link href="/library">
-              View library <ArrowRight size={16} />
-            </Link>
-          </div>
-          {items.map((l) => (
-            <Link className="recentRow" key={l.id} href={'/learn/' + l.id}>
-              <Engraving subject={l.subject} />
-              <div>
-                <small className="mono">{l.subject}</small>
-                <h3>{l.title}</h3>
-              </div>
-              <div>
-                <small>
-                  {l.completed ? 'Completed' : `Step ${l.position + 1} of ${l.blocks.length}`}
-                </small>
-                <progress
-                  aria-label="Lesson progress"
-                  max={l.blocks.length}
-                  value={l.completed ? l.blocks.length : l.position + 1}
-                />
-              </div>
-              <ArrowUpRight size={19} />
-            </Link>
-          ))}
-        </section>
       )}
       <div className="deskShelves">
         <section>

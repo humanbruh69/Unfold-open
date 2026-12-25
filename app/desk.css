@@ -40,7 +40,6 @@
 .startLinks .primary:hover,
 .labShelf a:hover,
 .sectionHead a:hover,
-.recentRow:hover,
 .dueStrip:hover {
   text-decoration: none;
 }
@@ -379,9 +378,6 @@ footer.wrap span {
   align-items: center;
   gap: 5px;
 }
-.learnComposer .sources + .sourceCue {
-  margin-top: -12px;
-}
 .learnActions .primary {
   margin-left: auto;
 }
@@ -438,22 +434,6 @@ footer.wrap span {
 .dueStrip svg:last-child {
   margin-left: auto;
 }
-.recentRow {
-  display: grid;
-  grid-template-columns: 54px 1fr minmax(110px, 18%) auto;
-  gap: 22px;
-  align-items: center;
-  padding: 18px 0;
-  border-top: 1px solid var(--line);
-}
-.recentRow .engraving {
-  width: 100%;
-}
-.recentRow progress {
-  display: block;
-  margin-top: 5px;
-}
-.recentRow:hover,
 .dueStrip:hover {
   background: var(--wash);
 }
@@ -557,16 +537,6 @@ footer.wrap span {
   }
   .deskMain .page h1 {
     font-size: clamp(32px, 9vw, 45px);
-  }
-  .recentRow {
-    grid-template-columns: 44px 1fr auto;
-    gap: 10px 15px;
-  }
-  .recentRow > div:nth-child(3) {
-    grid-area: 2/2/3/3;
-  }
-  .recentRow h3 {
-    font-size: 17px;
   }
   .frontSection {
     padding: 24px 0 36px;
@@ -739,6 +709,147 @@ footer.wrap span {
     width: 64px;
   }
   .nightQuestion .mono {
+    font-size: 10px;
+  }
+}
+
+/* Lesson drafts and in-progress work */
+.resumeLesson {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: clamp(12px, 2vw, 22px);
+  align-items: center;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+}
+.resumeLesson:hover {
+  background: var(--wash);
+  text-decoration: none;
+}
+.resumeLesson .engraving {
+  width: clamp(44px, 6vw, 72px);
+}
+.resumeLesson strong {
+  display: block;
+  font: 700 clamp(19px, 2vw, 25px)/1.15 'Space Grotesk';
+  letter-spacing: -0.04em;
+  margin: 4px 0;
+}
+.composerTools {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.composerTools .sourceCue {
+  flex-basis: 100%;
+  order: 3;
+  margin: 0;
+}
+.composerTools details[open]:is(.sources, .lessonOptions) {
+  flex-basis: 100%;
+}
+.lessonOptions summary {
+  font:
+    600 14px/1.48 'Geist Variable',
+    sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  cursor: pointer;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+}
+.lessonOptions[open] summary {
+  background: var(--ink);
+  color: var(--paper);
+}
+.lessonOptions .modes {
+  padding: 14px;
+  border: 1px solid var(--line);
+  gap: 12px;
+}
+.modes .pick {
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.modes .pick select {
+  font-weight: 400;
+}
+.learnActions a {
+  font-size: 14px;
+  font-weight: 550;
+}
+.dynamicSwitch {
+  gap: 12px;
+  min-height: 44px;
+}
+.dynamicSwitch span {
+  display: flex;
+  align-items: center;
+  width: 46px;
+  height: 26px;
+  border: 1px solid;
+  padding: 3px;
+  border-radius: 16px;
+}
+.dynamicSwitch span::after {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.dynamicSwitch[aria-checked='true'] span {
+  background: var(--accent);
+  justify-content: flex-end;
+  border-color: var(--button);
+}
+.dynamicSwitch[aria-checked='true'] span::after {
+  background: var(--button);
+}
+.deskMain .seeds h2 {
+  font-size: clamp(22px, 3vw, 32px);
+  letter-spacing: -0.045em;
+}
+.seeds > small {
+  display: block;
+  margin-top: 16px;
+}
+.discoveryPrompt {
+  padding: clamp(14px, 2vw, 28px);
+  border: 1px solid;
+  box-shadow: 3px 3px var(--ink);
+}
+.discoveryPrompt .between small {
+  max-width: 42ch;
+}
+.discoveryOptions summary,
+.lessonMore summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.discoveryOptions .discoverFilters,
+.discoveryOptions .row {
+  margin-top: 14px;
+}
+@media (max-width: 520px) {
+  .discoveryPrompt .primary {
+    width: 100%;
+    justify-content: center;
+  }
+  .composerTools .sources > summary,
+  .composerTools .lessonOptions summary {
+    padding: 8px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .deskMain .page:has(.learnComposer) {
+    gap: 20px;
+  }
+  .resumeLesson .mono {
     font-size: 10px;
   }
 }

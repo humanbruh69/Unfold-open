@@ -445,23 +445,6 @@
 .studyReader .reading > article:first-of-type {
   padding: 8px 0 12px;
 }
-.lessonFoot {
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
-}
-.studyReader .actionsPanel .actions button {
-  font-size: 13px;
-  padding: 8px 12px;
-  background: var(--wash);
-}
-.studyReader .actionsPanel .actions button:hover {
-  background: var(--ink);
-  color: var(--paper);
-  text-decoration: none;
-}
-.studyReader .actionsPanel .actions {
-  gap: 6px;
-}
 .focused .stepHeading {
   margin-top: -1vh;
 }
@@ -474,7 +457,7 @@
   display: none;
 }
 @media (max-width: 1050px) {
-  .appFrame:not(:has(.focused)) .phoneDock {
+  .appFrame:not(:has(.studyReader)) .phoneDock {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     position: fixed;
@@ -517,7 +500,7 @@
     background: var(--accent);
     color: var(--button);
   }
-  .appFrame:not(:has(.focused)) .deskMain {
+  .appFrame:not(:has(.studyReader)) .deskMain {
     padding-bottom: calc(62px + env(safe-area-inset-bottom));
   }
   html:has(.phoneDock) {
@@ -647,12 +630,6 @@
     width: 40px;
     height: 40px;
   }
-  .lessonFoot {
-    gap: 9px;
-  }
-  .lessonFoot .primary {
-    padding-inline: 12px;
-  }
   .legend {
     padding: 20px 17px;
   }
@@ -664,7 +641,7 @@
   .camera span.mono {
     display: none;
   }
-  .studyToolbar svg {
+  .studyToolbar button:not(.moreStep) svg {
     display: none;
   }
   .drawer .deskLinks a {
@@ -673,9 +650,6 @@
   }
   .modelTabs button {
     font-size: 12px;
-  }
-  .lessonFoot .primary {
-    font-size: 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -750,5 +724,138 @@
 @media (max-width: 375px) {
   .studyToolbar button {
     font-size: 12px;
+  }
+}
+
+/* Keep step navigation within reach, including on long readings. */
+.studyReader:not(:has(.reader > aside)) :is(.studyToolbar, .lessonRail) {
+  width: min(100%, var(--measure));
+  margin-inline: auto;
+}
+.studyToolbar .moreStep,
+.leaveLesson {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 36px;
+  min-height: 40px;
+}
+.studyToolbar .moreStep svg {
+  width: 20px;
+}
+.stepQuestion small {
+  margin-top: -10px;
+}
+.stepQuestion textarea {
+  min-height: 118px;
+}
+.promptHints {
+  gap: 8px;
+}
+.promptHints button {
+  background: var(--wash);
+  padding: 9px 12px;
+  font-size: 13px;
+}
+.lessonMore .promptHints {
+  margin-top: 12px;
+}
+.lessonMore > a,
+.lessonMore > button {
+  font-size: 16px;
+  font-weight: 550;
+  justify-content: flex-start;
+  min-height: 40px;
+}
+.reading > .response {
+  scroll-margin-top: 24px;
+}
+.lessonFoot {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.lessonFoot button,
+.lessonFoot a {
+  font-size: 15px;
+  min-height: 44px;
+  gap: 6px;
+  line-height: 1.25;
+}
+.lessonFoot > :first-child {
+  justify-self: start;
+}
+.lessonFoot > :last-child {
+  justify-self: end;
+  text-align: center;
+}
+.lessonFoot .askStep {
+  border: 1px solid var(--line);
+  padding: 8px 16px;
+}
+.studyReader .lessonFoot button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+@media (max-width: 1050px) {
+  .appFrame .studyReader {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+  .appFrame .studyReader .lessonFoot {
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    padding: 10px 4vw calc(10px + env(safe-area-inset-bottom));
+    border-color: var(--ink);
+  }
+  .routeIn:has(.studyReader),
+  .studyReader .reading {
+    animation: none;
+  }
+  .studyReader .lessonFoot button,
+  .studyReader .lessonFoot a {
+    font-size: 14px;
+  }
+  .studyReader .lessonFoot .primary {
+    padding: 10px 13px;
+  }
+  .studyReader .lessonFoot .askStep {
+    padding: 8px 12px;
+  }
+  .studyReader .studyToolbar {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 440px) {
+  .lessonFoot {
+    grid-template-columns: auto auto 1fr;
+    gap: 8px;
+  }
+  .studyReader .lessonFoot .primary {
+    padding: 10px;
+  }
+  .studyReader .lessonFoot .askStep {
+    padding: 8px 10px;
+  }
+  .studyReader .lessonFoot button,
+  .studyReader .lessonFoot a {
+    font-size: 13px;
+  }
+  .studyToolbar .moreStep,
+  .leaveLesson {
+    width: 28px;
+  }
+  .studyToolbar button:not(.moreStep) svg {
+    display: none;
+  }
+  .studyReader .lessonFoot a svg {
+    display: none;
   }
 }

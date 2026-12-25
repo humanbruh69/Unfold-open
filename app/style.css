@@ -300,11 +300,6 @@ figcaption span {
   box-shadow: 4px 4px var(--ink);
   padding: clamp(20px, 2.25vw, 34px);
 }
-.gate {
-  display: grid;
-  grid-template-columns: 1.6fr 1fr;
-  padding: 0;
-}
 .keyForm,
 .ladder {
   display: flex;
@@ -312,9 +307,6 @@ figcaption span {
   gap: 18px;
   justify-content: center;
   container-type: inline-size;
-}
-.gate > * {
-  padding: clamp(21px, 2.1vw, 36px) clamp(21px, 2.35vw, 38px);
 }
 .keyForm h2 {
   font-size: 24px;
@@ -652,9 +644,6 @@ summary {
   .miniModel {
     display: none;
   }
-  .gate {
-    grid-template-columns: 1.24fr 1fr;
-  }
   .tile {
     aspect-ratio: 0.84;
   }
@@ -685,9 +674,6 @@ summary {
   figcaption.mono {
     font-size: 9px;
     bottom: 0;
-  }
-  .gate {
-    grid-template-columns: 1fr;
   }
   .ladder {
     border-left: 0;
@@ -775,8 +761,7 @@ summary {
     top: 2px;
     left: 3px;
   }
-  .gate > *,
-  .panel:not(.gate) {
+  .panel {
     padding: 18px 15px;
   }
   .keyForm {
@@ -981,13 +966,6 @@ progress {
 .reading pre {
   overflow: auto;
 }
-.actions {
-  padding: 18px 0;
-  border-block: 1px solid var(--line);
-}
-.actions button {
-  font-size: 13px;
-}
 .diagram {
   display: grid;
   grid-template-columns: 1fr 0.6fr 1fr;
@@ -1085,9 +1063,6 @@ progress {
   .figure {
     max-width: 80vh;
     justify-self: end;
-  }
-  .gate > * {
-    padding-block: 22px;
   }
 }
 .page h1 {

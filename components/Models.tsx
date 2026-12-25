@@ -346,59 +346,46 @@ export function Ladder({ full = false }: { full?: boolean }) {
     </div>
   )
 }
-export function Gate() {
-  return (
-    <div className="panel gate">
-      <KeyForm />
-      <Ladder />
-    </div>
-  )
+const styles: Record<string, string> = {
+  'First Principles': 'From basics',
+  Feynman: 'Plain language',
+  Visual: 'Visual',
+  Exam: 'Practice questions',
 }
-export function Modes({ showDuration = true }: { showDuration?: boolean }) {
+export function Modes({
+  showDuration = true,
+  advanced = false,
+}: {
+  showDuration?: boolean
+  advanced?: boolean
+}) {
   const { p, adaptive } = useApp()
   const m = model(p.symbol),
     resolution = resolveThinkingLevel(m.modelId || p.custom, p.thinking, adaptive)
-  const l = modes.find((m) => m.name === p.learning) ?? modes[0],
-    Icon = l.icon
+  const l = modes.find((m) => m.name === p.learning) ?? modes[0]
+  const choices = advanced
+    ? modes
+    : modes.filter((mode) => Object.hasOwn(styles, mode.name) || mode.name === l.name)
   return (
-    <div className="modes">
+    <div className="modes stack">
       <div className="row">
-        <button
-          type="button"
-          className="pick"
-          title="Switch engine"
-          onClick={() => openDrawer('models')}
-        >
-          <b>{m.symbol}</b>
-          {m.name}
-          <ChevronDown size={14} />
-        </button>
         <label className="pick">
-          <Brain size={16} />
-          <select
-            aria-label="Thinking mode"
-            value={p.thinking}
-            onChange={(e) => pref({ thinking: e.target.value as Mode })}
-          >
-            {Object.keys(thinking).map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </label>
-        <label className="pick" title={l.description}>
-          <Icon size={16} />
+          Style
           <select
             aria-label="Learning mode"
             value={p.learning}
             onChange={(e) => pref({ learning: e.target.value })}
           >
-            {modes.map((m) => (
-              <option key={m.name}>{m.name}</option>
+            {choices.map((mode) => (
+              <option key={mode.name} value={mode.name}>
+                {advanced ? mode.name : (styles[mode.name] ?? mode.name)}
+              </option>
             ))}
           </select>
         </label>
         {showDuration && (
           <label className="pick">
+            Length
             <select
               aria-label="Session duration"
               value={p.minutes}
@@ -413,15 +400,36 @@ export function Modes({ showDuration = true }: { showDuration?: boolean }) {
           </label>
         )}
       </div>
-      <div className="mono mt-2">
-        Gemini reasoning · {resolution.level}
-        {resolution.clamped ? ' · clamped from ' + resolution.target : ''}
-      </div>
+      <small>
+        {l.name === 'First Principles'
+          ? 'Start with the basic facts, then build the explanation one step at a time.'
+          : l.description + ' ' + l.progression}
+      </small>
+      {advanced && (
+        <>
+          <label className="pick">
+            <Brain size={16} /> Reasoning
+            <select
+              aria-label="Thinking mode"
+              value={p.thinking}
+              onChange={(e) => pref({ thinking: e.target.value as Mode })}
+            >
+              {Object.keys(thinking).map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </label>
+          <div className="mono">
+            Gemini reasoning · {resolution.level}
+            {resolution.clamped ? ' · clamped from ' + resolution.target : ''}
+          </div>
+          {p.symbol === 'U' && m.modelId === '' && !/^gemini-[\w.-]+$/.test(p.custom) && (
+            <small>Set a valid Gemini engine in Settings.</small>
+          )}
+        </>
+      )}
       {resolution.target === 'xhigh' && (
         <small>Extra reasoning can multiply wait time and output costs.</small>
-      )}
-      {p.symbol === 'U' && m.modelId === '' && !/^gemini-[\w.-]+$/.test(p.custom) && (
-        <small>Set a valid Gemini engine in Settings.</small>
       )}
     </div>
   )

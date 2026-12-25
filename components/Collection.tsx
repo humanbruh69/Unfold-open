@@ -4,14 +4,23 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { z } from 'zod'
 import { db, backup, markdown, restore, schedule, uid } from '@/lib/db'
-import { download, useApp } from '@/lib/store'
+import { download, useApp, pref } from '@/lib/store'
 import { connected } from '@/lib/ai/models'
 import { dedupe, discovery, review, type Meta, type Card, type Study } from '@/lib/schemas'
-import { Gate, Modes } from './Models'
+import { ArrowUpRight } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { Engraving } from './Engraving'
-import { Matches, useLaunch } from './Home'
+import { useLaunch } from './Home'
 import { Notation } from './Notation'
 import { Tag, useJob } from './Job'
+const seeds = [
+  ['Physics', 'Why do objects fall together in a vacuum?'],
+  ['Neuroscience', 'Why does music sometimes give us goosebumps?'],
+  ['Mathematics', 'How does the Pythagorean theorem work?'],
+  ['Psychology', 'Why do humans experience cognitive biases?'],
+  ['Cinema', 'How does a film cut become invisible?'],
+  ['Philosophy', 'What is the Ship of Theseus?'],
+]
 const subjects = [
   'Physics',
   'Mathematics',
@@ -59,26 +68,19 @@ export function Empty({ children }: { children: React.ReactNode }) {
   )
 }
 function Queue() {
-  const queue = useLiveQuery(() => db.queue.toArray()) ?? [],
-    job = useLaunch()
+  const queue = useLiveQuery(() => db.queue.toArray()) ?? []
   return queue.length ? (
     <section>
       <h2>Curiosity queue</h2>
       {queue.map((q) => (
         <div className="listItem" key={q.title}>
-          <div>
-            {q.title}
-            <Tag meta={q.meta} />
-          </div>
+          <div>{q.title}</div>
           <div className="row">
-            <button className="outline" disabled={job.busy} onClick={() => job.launch(q.title, q)}>
-              Generate now
-            </button>
+            <Link href={{ pathname: '/learn', query: { topic: q.title } }}>Open in Learn →</Link>
             <button onClick={() => db.queue.delete(q.title)}>Remove</button>
           </div>
         </div>
       ))}
-      {job.status}
     </section>
   ) : null
 }
@@ -88,7 +90,12 @@ export function Discover() {
     [difficulty, level] = useState(''),
     [duration, time] = useState(''),
     [route, choose] = useState('Surprise me')
-  const { ready, tier } = useApp(),
+  const router = useRouter()
+  const {
+      ready,
+      tier,
+      p: { dynamicDiscovery: dynamic },
+    } = useApp(),
     ok = connected(tier),
     job = useLaunch()
   const lessons = useLiveQuery(() => db.lessons.orderBy('viewed').reverse().toArray()) ?? [],
@@ -103,10 +110,14 @@ export function Discover() {
     ]
     const context = {
       topics: lessons
-        .slice(0, 24)
-        .map((l) => [l.subject, l.title, ...l.concepts.map((c) => c.name)]),
+        .slice(0, 12)
+        .map((l) => [
+          l.subject,
+          l.title,
+          ...l.concepts.slice(0, 4).map((c) => c.name.slice(0, 60)),
+        ]),
       availableSubjects: subjects,
-      avoidDuplicates: titles.slice(-120),
+      avoidDuplicates: titles.slice(-36).map((t) => t.slice(0, 120)),
       query,
       subject,
       difficulty,
@@ -127,130 +138,151 @@ export function Discover() {
         <h1>
           Discover<i>.</i>
         </h1>
-        <div className="row">
-          <span className="mono">{subject || 'All subjects'}</span>
-          <Engraving subject={subject} />
-        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={dynamic}
+          className="dynamicSwitch"
+          disabled={!ready || job.busy}
+          onClick={() => pref({ dynamicDiscovery: !dynamic })}
+        >
+          Dynamic discovery <span aria-hidden="true" />
+        </button>
       </div>
-      {!ok ? <Gate /> : <Modes showDuration={false} />}
-      <div className="stack">
-        <input
-          aria-label="Search topics"
-          placeholder="Search lessons or chase a wild question…"
-          value={query}
-          onChange={(e) => type(e.target.value)}
-        />
-        <div className="discoverFilters">
-          <label>
-            <span className="mono">Subject</span>
-            <Select
-              name="Subject"
-              reset="All subjects"
-              items={subjects}
-              value={subject}
-              change={filter}
-            />
-          </label>
-          <label>
-            <span className="mono">Difficulty</span>
-            <Select
-              name="Difficulty"
-              reset="Any difficulty"
-              items={['Beginner', 'Intermediate', 'Advanced']}
-              value={difficulty}
-              change={level}
-            />
-          </label>
-          <label>
-            <span className="mono">Duration</span>
-            <Select
-              name="Duration"
-              reset="Any duration"
-              items={['5 min', '10 min', '15 min', '30 min', '45 min', '60 min']}
-              value={duration}
-              change={time}
-            />
-          </label>
-        </div>
-        <small>
-          Filters apply to new suggestions. Each card shows its lesson length and difficulty.
-        </small>
-        <div className="row">
-          {[
-            'Surprise me',
-            'Adjacent exploration',
-            'Outside my bubble',
-            'Existential questions',
-          ].map((r) => (
-            <button key={r} className={route === r ? 'outline' : ''} onClick={() => choose(r)}>
-              {r}
-            </button>
-          ))}
-          <button
-            className="primary"
-            disabled={!ready || tier === 'validating' || job.busy}
-            onClick={fresh}
-          >
-            {batch ? 'Generate fresh batch' : 'Generate batch'} →
-          </button>
-          {query.trim() && (
-            <button
-              onClick={() =>
-                job.launch(query, {
-                  minutes: duration ? parseInt(duration, 10) : undefined,
-                  difficulty,
-                })
-              }
-            >
-              Generate lesson
-            </button>
-          )}
-        </div>
-        {job.status}
-        {batch && (
-          <>
-            <Tag meta={batch.meta} />
-            {!batch.items.length && (
-              <small>All suggestions were duplicates. Try a different filter.</small>
-            )}
-            {batch.items.map((x) => (
-              <div key={x.title} className="listItem discoveryItem">
-                <Engraving subject={x.subject} />
-                <div>
-                  <small className="mono">
-                    {x.subject} / {x.minutes} min / {x.difficulty}
-                  </small>
-                  <h3>{x.title}</h3>
-                </div>
-                <div className="row">
-                  <button className="outline" onClick={() => job.launch(x.title, x)}>
-                    Learn →
-                  </button>
-                  <button
-                    onClick={() =>
-                      db.queue.put({
-                        title: x.title,
-                        minutes: x.minutes,
-                        difficulty: x.difficulty,
-                        meta: batch.meta,
-                      })
-                    }
-                  >
-                    {queue.some((q) => q.title === x.title) ? 'Queued ✓' : '+ Queue'}
-                  </button>
-                </div>
-              </div>
+      {!dynamic ? (
+        <section className="seeds">
+          <h2>Pick a rabbit hole</h2>
+          <div>
+            {seeds.map(([subject, question]) => (
+              <button
+                key={question}
+                onClick={() => router.push('/learn?topic=' + encodeURIComponent(question))}
+              >
+                <Engraving subject={subject} />
+                <span>
+                  <small className="mono">{subject}</small>
+                  {question}
+                </span>
+                <ArrowUpRight size={19} />
+              </button>
             ))}
-          </>
-        )}
-      </div>
-      <Queue />
-      {lessons.length > 0 && (
-        <section>
-          <h2>{query ? 'Saved matches' : 'Recently explored'}</h2>
-          <Matches items={lessons} query={query} />
+          </div>
+          <small>
+            Open any question in Learn. Switch on Dynamic discovery for fresh questions from Gemini.
+          </small>
+        </section>
+      ) : (
+        <section className="stack">
+          <div className="discoveryPrompt stack">
+            <h2>Find a new rabbit hole.</h2>
+            <input
+              aria-label="Search topics"
+              maxLength={500}
+              placeholder="Any topic, or try “everyday physics”…"
+              value={query}
+              onChange={(e) => type(e.target.value)}
+            />
+            <details className="discoveryOptions">
+              <summary>Filters</summary>
+              <div className="discoverFilters">
+                <label>
+                  <span className="mono">Subject</span>
+                  <Select
+                    name="Subject"
+                    reset="All subjects"
+                    items={subjects}
+                    value={subject}
+                    change={filter}
+                  />
+                </label>
+                <label>
+                  <span className="mono">Difficulty</span>
+                  <Select
+                    name="Difficulty"
+                    reset="Any difficulty"
+                    items={['Beginner', 'Intermediate', 'Advanced']}
+                    value={difficulty}
+                    change={level}
+                  />
+                </label>
+                <label>
+                  <span className="mono">Duration</span>
+                  <Select
+                    name="Duration"
+                    reset="Any duration"
+                    items={['5 min', '10 min', '15 min', '30 min', '45 min', '60 min']}
+                    value={duration}
+                    change={time}
+                  />
+                </label>
+              </div>
+              <label className="row">
+                Direction
+                <select value={route} onChange={(e) => choose(e.target.value)}>
+                  <option>Surprise me</option>
+                  <option>Adjacent exploration</option>
+                  <option>Outside my bubble</option>
+                  <option>Existential questions</option>
+                </select>
+              </label>
+            </details>
+            <div className="between">
+              <small>
+                Gemini uses your topic and recent study history only when you request questions.
+              </small>
+              <button
+                className="primary"
+                disabled={!ready || tier === 'validating' || job.busy}
+                onClick={fresh}
+              >
+                {!ok ? 'Add engine' : batch ? 'New questions' : 'Generate questions'} →
+              </button>
+            </div>
+          </div>
+          {job.status}
+          {batch && (
+            <>
+              <h2>Latest questions</h2>
+              {!batch.items.length && (
+                <small>All suggestions were duplicates. Try a different filter.</small>
+              )}
+              {batch.items.map((x) => (
+                <div key={x.title} className="listItem discoveryItem">
+                  <Engraving subject={x.subject} />
+                  <div>
+                    <small className="mono">
+                      {x.subject} / {x.minutes} min / {x.difficulty}
+                    </small>
+                    <h3>{x.title}</h3>
+                  </div>
+                  <div className="row">
+                    <button
+                      className="outline"
+                      disabled={job.busy}
+                      onClick={() => job.launch(x.title, x)}
+                    >
+                      Generate lesson →
+                    </button>
+                    <button
+                      onClick={() =>
+                        db.queue.put({
+                          title: x.title,
+                          minutes: x.minutes,
+                          difficulty: x.difficulty,
+                          meta: batch.meta,
+                        })
+                      }
+                    >
+                      {queue.some((q) => q.title === x.title) ? 'Queued ✓' : '+ Queue'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
         </section>
       )}
+      <Queue />
     </div>
   )
 }

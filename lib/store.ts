@@ -16,6 +16,7 @@ export const defaults = {
   thinking: 'Standard' as Mode,
   learning: 'First Principles',
   minutes: 10,
+  dynamicDiscovery: false,
   thoughts: false,
   auto: false,
   intervals: [1, 3, 7, 14, 30],

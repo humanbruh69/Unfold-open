@@ -293,7 +293,10 @@ export async function generate<T>(
       ? 'Prioritize a working, mathematically coherent scene, with strict adherence to the lab format.'
       : thinking[p.thinking][1],
     p.thinking === 'Adaptive' ? 'Current depth ' + adaptive : '',
-    labModel || task === 'rabbit hole discovery' || task === 'cross-question'
+    labModel ||
+    task === 'rabbit hole discovery' ||
+    task === 'cross-question' ||
+    task === 'discovery'
       ? ''
       : teaching
         ? [mode?.description, mode?.progression].join(' ')

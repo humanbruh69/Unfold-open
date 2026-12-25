@@ -54,8 +54,9 @@ Each visitor supplies their own key in the browser. **Keep API keys out of the r
 
 | If you want to… | Open | Try this |
 | --- | --- | --- |
-| Pick up where you left off | **Workspace** | Resume a lesson, review due cards or open a saved lab. Choose **What are we learning today?** to start something new. |
-| Follow an unexpected question | **Discover** | Queue an idea for later or explore a subject outside your usual interests. |
+| Pick up where you left off | **Learn** | Choose **Continue learning** to return to your saved step. Use **Ask** for a follow-up as you read. |
+| Plan your session | **Workspace** | Check due cards, queued questions and saved labs. |
+| Follow an unexpected question | **Discover** | Browse six starter questions for free or turn on **Dynamic discovery** and request a fresh set from Gemini. |
 | Work from your own reading | **Source Library** | Save a PDF, EPUB, DOCX, Markdown file or plain text. Attach up to three sources at once. |
 | See the math | **Learn** | Ask for a labeled triangle, a worked equation or a comparison table. |
 | Change the rules | **Lab** | Ask for a falling ball with adjustable gravity and a live speed reading. |

@@ -8,7 +8,9 @@ import {
   ArrowUpRight,
   Bookmark,
   PanelLeft,
-  PanelRight,
+  NotebookPen,
+  MessageCircleQuestion,
+  Ellipsis,
   Maximize,
   Minimize,
   Check,
@@ -91,12 +93,12 @@ function Reader({ s }: { s: Study }) {
     job = useJob(),
     [side, panel] = useState(''),
     [message, type] = useState(''),
-    [scenario, editScenario] = useState(''),
-    [left, outline] = useState(true),
-    [right, tools] = useState(true)
+    [left, outline] = useState(false)
   const [notes, write] = useState(s.notes),
     streak = useRef(0)
   const sources = useSources(message)
+  const selection = useRef('')
+  const followUp = useRef(false)
   const justCompleted = useRef(false)
   useEffect(() => {
     if (s.completed && justCompleted.current) {
@@ -109,6 +111,14 @@ function Reader({ s }: { s: Study }) {
     void db.lessons.update(s.id, changes)
   }
   const extra = s.extras.filter((x) => x.index === i)
+  useEffect(() => {
+    if (followUp.current) {
+      followUp.current = false
+      document
+        .querySelector('.reading > .response:last-of-type')
+        ?.scrollIntoView({ block: 'start' })
+    }
+  }, [s.extras.length])
   function ask(
     request: string,
     skill?: keyof typeof skills,
@@ -137,6 +147,7 @@ function Reader({ s }: { s: Study }) {
       `Reply with one new block. ${plan.objective} ${plan.guide} Request: ${JSON.stringify(request)}. Ground in ${JSON.stringify(context)}` +
         sourcePrompt(attachments),
       async (block, meta) => {
+        followUp.current = true
         await db.lessons.update(s.id, {
           extras: [
             ...s.extras,
@@ -151,8 +162,7 @@ function Reader({ s }: { s: Study }) {
         })
         const r = review.safeParse(block)
         if (r.success) await db.cards.add(schedule(r.data, s.id, meta))
-        if (skill === 'whatIf') editScenario('')
-        else if (!skill) type('')
+        type('')
       }
     )
   }
@@ -222,7 +232,10 @@ function Reader({ s }: { s: Study }) {
           {x.title}
         </button>
       ))}
-      <Modes />
+      <details className="lessonOptions">
+        <summary>Teaching style</summary>
+        <Modes showDuration={false} />
+      </details>
       {p.learning !==
         (s.adaptations?.at(-1)?.meta.learningMode ?? s.generationMeta.learningMode) && (
         <button className="outline" disabled={job.busy} onClick={() => adapt()}>
@@ -263,48 +276,44 @@ function Reader({ s }: { s: Study }) {
       }
     )
   }
-  const tutor = (
+  const question = (
     <form
-      className="stack"
+      className="stack stepQuestion"
       onSubmit={(e) => {
         e.preventDefault()
-        if (message.trim() && !sources.reading) {
-          ask(message, undefined, sources.selected)
-          panel('')
-        }
+        const prompt = message.trim()
+        if (!prompt || sources.reading || job.busy) return
+        const shortcut = Object.entries(actions).find(([label]) => label === prompt)?.[1]
+        const skill = /^what if\b/i.test(prompt) ? 'whatIf' : shortcut
+        ask(prompt, skill, sources.selected)
+        panel('')
       }}
     >
-      <h3>Gemini tutor</h3>
-      {extra.length > 0 && (
-        <details>
-          <summary>Section thread</summary>
-          {extra.map((x, n) => (
-            <div key={n}>
-              <strong>{x.request}</strong>
-              <p>
-                <Notation text={x.block.text} />
-              </p>
-            </div>
-          ))}
-        </details>
-      )}
+      <h3>{section.title}</h3>
+      <small>Your engine uses the current step and recent replies to answer.</small>
       <textarea
-        aria-label="Ask tutor"
+        aria-label="Your question"
+        placeholder="What if…? Ask about this step."
         required
+        maxLength={2000}
         value={message}
-        placeholder="Ask about this section…"
         onChange={(e) => type(e.target.value)}
       />
+      <div className="row promptHints">
+        {['Explain more simply', 'Give an example', 'Test me'].map((label) => (
+          <button key={label} type="button" onClick={() => type(label)}>
+            {label}
+          </button>
+        ))}
+      </div>
       <Sources state={sources} busy={job.busy} scope="tutor" />
-      <button className="outline" disabled={job.busy || sources.reading}>
-        Ask tutor
+      <button className="primary" disabled={job.busy || sources.reading || !message.trim()}>
+        Send question <ArrowUpRight size={17} />
       </button>
     </form>
   )
-  const toolsContent = (
+  const notesContent = (
     <div className="stack">
-      {tutor}
-      <h3>Notes</h3>
       <textarea
         aria-label="Notes"
         placeholder="Private on this device"
@@ -337,14 +346,58 @@ function Reader({ s }: { s: Study }) {
         <summary>Verify independently</summary>
         {s.references.join(' · ')}
       </details>
-      <label>
-        <input
-          type="checkbox"
-          checked={p.thoughts}
-          onChange={() => pref({ thoughts: !p.thoughts })}
-        />
-        Show thought summaries
-      </label>
+    </div>
+  )
+  const moreContent = (
+    <div className="stack lessonMore">
+      <Link className="row" href={'/cross?lesson=' + s.id}>
+        Cross-question me <ArrowUpRight size={16} />
+      </Link>
+      <Link
+        className="row"
+        href="/lab"
+        onClick={() =>
+          set({
+            labDraft: (
+              'Build an interactive model of ' +
+              s.title +
+              ' focusing on ' +
+              section.title
+            ).slice(0, 1500),
+          })
+        }
+      >
+        Create a lab <ArrowUpRight size={16} />
+      </Link>
+      <button
+        onClick={() => {
+          const t = selection.current || b.text
+          patch({ highlights: [...new Set([...s.highlights, t])] })
+          panel('')
+        }}
+      >
+        {s.highlights.includes(b.text) ? 'Highlighted' : 'Highlight text'}
+      </button>
+      <details>
+        <summary>More ways to ask</summary>
+        <div className="row promptHints">
+          {Object.keys(actions)
+            .filter(
+              (label) => !['Explain more simply', 'Give an example', 'Test me'].includes(label)
+            )
+            .map((label) => (
+              <button
+                key={label}
+                onClick={() => {
+                  type(label)
+                  panel('Ask about this step')
+                }}
+              >
+                {label}
+              </button>
+            ))}
+        </div>
+      </details>
       <details>
         <summary>Usage inspector</summary>
         {[
@@ -380,6 +433,9 @@ function Reader({ s }: { s: Study }) {
   return (
     <div className={p.focus ? 'page studyReader focused' : 'page studyReader'}>
       <div className="between studyToolbar">
+        <Link href="/learn" aria-label="Back to Learn" className="leaveLesson">
+          <ArrowLeft size={18} />
+        </Link>
         <button
           className="outline"
           onClick={() =>
@@ -393,14 +449,19 @@ function Reader({ s }: { s: Study }) {
           {p.focus ? <Minimize size={16} /> : <Maximize size={16} />}
           {p.focus ? 'Exit focus' : 'Focus mode'}
         </button>
+        <button onClick={() => panel('Notes')}>
+          <NotebookPen size={16} />
+          Notes
+        </button>
         <button
-          className="outline"
-          onClick={() =>
-            matchMedia('(max-width:1000px)').matches || p.focus ? panel('Tools') : tools(!right)
-          }
+          className="moreStep"
+          aria-label="More lesson options"
+          onClick={() => {
+            selection.current = window.getSelection()?.toString().trim() ?? ''
+            panel('Lesson options')
+          }}
         >
-          <PanelRight size={16} />
-          Notes & tutor
+          <Ellipsis size={20} />
         </button>
       </div>
       {s.origin && <ParentLesson id={s.origin.id} />}
@@ -474,71 +535,19 @@ function Reader({ s }: { s: Study }) {
                 </article>
               )
           )}
-          <form
-            className="counterfactual"
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (scenario.trim()) ask('What if ' + scenario.trim(), 'whatIf')
-            }}
-          >
-            <label htmlFor="scenario">What if?</label>
-            <input
-              id="scenario"
-              type="text"
-              maxLength={1000}
-              required
-              value={scenario}
-              onChange={(e) => editScenario(e.target.value)}
-              placeholder="Change one assumption…"
-            />
-            <button className="primary" disabled={job.busy}>
-              Explore →
-            </button>
-          </form>
           {job.status}
-          <details className="actionsPanel" open={!p.focus}>
-            <summary className="mono">Learning tools</summary>
-            <div className="row actions">
-              <Link className="outline" href={'/cross?lesson=' + s.id}>
-                Cross-question me <ArrowUpRight size={16} />
-              </Link>
-              {Object.entries(actions).map(([label, skill]) => (
-                <button key={label} disabled={job.busy} onClick={() => ask(label, skill)}>
-                  {label}
-                </button>
-              ))}
-              <Link
-                className="lessonToLab"
-                href="/lab"
-                onClick={() =>
-                  set({
-                    labDraft: (
-                      'Build an interactive model of ' +
-                      s.title +
-                      ' focusing on ' +
-                      section.title
-                    ).slice(0, 1500),
-                  })
-                }
-              >
-                Create a lab →
-              </Link>
-              <button onClick={bookmark}>{s.bookmarks.includes(i) ? 'Unsave' : 'Save this'}</button>
-              <button onClick={() => panel('Add note')}>Add note</button>
-              <button
-                onClick={() => {
-                  const t = window.getSelection()?.toString().trim() || b.text
-                  patch({ highlights: [...new Set([...s.highlights, t])] })
-                }}
-              >
-                {s.highlights.includes(b.text) ? 'Highlighted' : 'Highlight'}
-              </button>
-            </div>
-          </details>
-          <div className="between lessonFoot">
+          <div className="lessonFoot" role="group" aria-label="Step navigation">
             <button disabled={!i || job.busy} onClick={() => goto(i - 1)}>
               <ArrowLeft size={16} />
               Previous
+            </button>
+            <button
+              disabled={job.busy}
+              className="askStep"
+              onClick={() => panel('Ask about this step')}
+            >
+              <MessageCircleQuestion size={17} />
+              Ask
             </button>
             {i < s.blocks.length - 1 ? (
               <button className="primary" disabled={job.busy} onClick={advance}>
@@ -552,6 +561,7 @@ function Reader({ s }: { s: Study }) {
             ) : (
               <button
                 className="primary"
+                disabled={job.busy}
                 onClick={() => {
                   justCompleted.current = true
                   void completeLesson(s.id)
@@ -563,11 +573,16 @@ function Reader({ s }: { s: Study }) {
           </div>
           {s.completed && i === s.blocks.length - 1 && <RabbitHole lesson={s} />}
         </div>
-        {right && !p.focus && <aside>{toolsContent}</aside>}
       </div>
       {side && (
-        <Drawer title={side} close={() => panel('')}>
-          {side === 'Outline' ? outlineContent : toolsContent}
+        <Drawer key={side} title={side} close={() => panel('')}>
+          {side === 'Outline'
+            ? outlineContent
+            : side === 'Notes'
+              ? notesContent
+              : side === 'Lesson options'
+                ? moreContent
+                : question}
         </Drawer>
       )}
     </div>

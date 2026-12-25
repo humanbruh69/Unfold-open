@@ -1,5 +1,4 @@
-.campaign,
-.deskDares {
+.campaign {
   display: grid;
   grid-template-columns: 1fr 1fr;
   border: 1px solid;
@@ -10,8 +9,7 @@
 .campaign a {
   padding: clamp(18px, 2.5vw, 42px);
 }
-.campaign a + a,
-.deskDares a + a {
+.campaign a + a {
   background: var(--ink);
   color: var(--paper);
 }
@@ -44,41 +42,15 @@
   font-size: clamp(15px, 1.26vw, 19px);
   line-height: 1.42;
 }
-.campaign a:hover,
-.deskDares a:hover {
+.campaign a:hover {
   text-decoration: none;
 }
 .campaign a:hover .printPlate {
   transform: rotate(-7deg) scale(1.05);
 }
-.campaign a:hover .mono,
-.deskDares a:hover strong {
+.campaign a:hover .mono {
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-.deskDares {
-  margin-block: -12px;
-}
-.deskDares a {
-  display: grid;
-  gap: 6px;
-  padding: clamp(12px, 1.45vw, 23px);
-}
-.deskDares strong {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font: 700 clamp(19px, 2vw, 31px)/1.1 'Space Grotesk';
-  letter-spacing: -0.045em;
-}
-.deskDares a + a .mono {
-  color: var(--paper);
-}
-.deskDares a + a strong {
-  color: var(--paper);
-}
-[data-theme='Paper'] .deskDares a + a strong {
-  color: var(--accent);
 }
 .printHeading {
   display: grid;
@@ -287,28 +259,8 @@
   .printHeading strong {
     margin-bottom: 25px;
   }
-  .deskDares .mono {
-    font-size: 10px;
-    letter-spacing: 0;
-  }
-  .deskDares strong {
-    font-size: clamp(14px, 4.35vw, 17px);
-  }
-  .deskDares a {
-    align-content: start;
-  }
 }
 @media (max-width: 440px) {
-  .deskDares {
-    grid-template-columns: 1fr;
-  }
-  .deskDares a {
-    padding: 13px 9px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
   .shelfHeading input {
     width: 100%;
   }
