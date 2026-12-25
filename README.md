@@ -1,138 +1,96 @@
-# UNFOLD.
+<p align="center">
+  <img src="docs/images/unfold.png" width="100%" alt="UNFOLD. More folds in your brain. Ask why, build a lab, defend your take.">
+</p>
 
-More folds in your brain. A browser-based learning workspace built with Next.js App Router, strict TypeScript and the official Google Gen AI SDK.
+<p align="center">
+  <strong>A learning workspace for the questions that keep you up at 2 AM.</strong><br>
+  Turn a question into a lesson, test an idea in an interactive lab, then explain it in your own words.
+</p>
+
+<p align="center">
+  <a href="#run-locally"><strong>Run&nbsp;locally</strong></a> &nbsp; · &nbsp;
+  <a href="#deploy-on-vercel"><strong>Deploy</strong></a> &nbsp; · &nbsp;
+  <a href="docs/guide.md"><strong>Field&nbsp;guide</strong></a>
+</p>
+
+<p align="center">
+  <img src="docs/images/workspace.png" width="32%" alt="The UNFOLD workspace with the question Why does ice float?">
+  <img src="docs/images/curves.png" width="32%" alt="Curve lab comparing a shifted sine wave with its dashed baseline">
+  <img src="docs/images/carbon.png" width="32%" alt="Carbon in 3D showing a fullerene cage with one atom and its three bonds highlighted">
+</p>
+
+## Close the feed. Open a rabbit hole.
+
+**Why does graphite leave a mark on paper while diamond can cut glass?** Both are carbon. Start with the atoms.
+
+1. **Look closer.** Open **Lab → Pre-made previews → Carbon in 3D**. Switch between graphite and diamond. Tap an atom away from the edges and count its neighbors. Which structure has layers?
+2. **Bring receipts.** Save a textbook chapter in **Source Library**. Attach it to a lesson and ask how those bonds explain the difference. Preview the passages before you send them.
+3. **Defend your take.** In the lesson, choose **Cross-question me**. You get five rounds. A solid answer earns a harder question. A gap gets a follow-up. Come back later to see where your explanation changed.
+
+**All five previews work without a key.** Try Curve lab, Free fall, Wave explorer, Coordinate geometry or Carbon in 3D. Generating a lesson, building a custom lab and cross-questioning use your own Gemini key.
 
 ## Run locally
 
-Use Node 22 or newer (tested on Node 24, @google/genai 3.12 requires Node ≥22). Install the locked dependencies with `npm ci`. Run `npm run dev` and visit http://localhost:3000. For production, use `npm run build` followed by `npm start`. Use HTTPS outside localhost for browser security and crypto.randomUUID.
+Use **Node.js 22 or newer** and npm.
 
-No environment keys, backend database, accounts or billing service are needed. The five pre-made previews and saved experiments run locally. All new educational content requires your own Gemini key. There is deliberately no offline curriculum, demo response or model fallback. The app must be served to open saved lessons.
+```bash
+git clone https://github.com/humanbruh69/Unfold-open.git
+cd Unfold-open
+npm ci
+npm run dev
+```
 
-## Homepage and workspace
+Open [localhost:3000](http://localhost:3000) or jump straight to the [lab gallery](http://localhost:3000/lab/tools).
 
-The homepage at `/` introduces the learning tools, with an explorable brain, links to all five pre-made previews and answers about keys and storage. **Open app** and **Start learning** lead to `/app`. Bookmark that address to go straight to your workspace.
+To generate content, open **Workspace → Add engine**, enter a [Gemini API key](https://aistudio.google.com/apikey) and select **Start engine**. UNFOLD calls each Gemini model an *engine*. Availability, quotas and charges depend on your Google project. [Check engine settings and costs →](docs/guide.md#start-an-engine)
 
-Enter a topic or select a suggested question. The controls below the prompt change the engine, learning style, duration and thinking mode. Connecting a key keeps your draft in the prompt. Generating a lesson takes a separate action. Search matches let you reopen existing lessons without regenerating them.
+## Deploy on Vercel
 
-The workspace shows up to three unfinished lessons (or recent lessons if all are complete), cards due now and up to three queued questions from Discover. These appear as you study in this browser. The app logo goes to the workspace. Use **Homepage** in the sidebar or mobile menu to return to the introduction. Existing paths such as `/learn`, `/library` and `/lab/curves` still work directly.
+[Import this repository into Vercel](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fhumanbruh69%2FUnfold-open), keep the **Next.js** preset and select **Deploy**. For automatic deployments from your own commits, fork the repository and import your fork.
 
-## Rabbit Hole Mode
+Each visitor supplies their own key in the browser. **Keep API keys out of the repository and deployment settings.**
 
-Finish a lesson in any teaching style. At the last step, **Find three connections** asks Gemini for three questions from different fields and a short explanation of each link. It sends the lesson title, subject and up to six concept names. It does not send the whole lesson. Choosing **Generate lesson** requests a new lesson connected to the original. Suggestions and lessons are saved in the current browser. Revisiting a generated path uses no Gemini quota. Look for the link back to the source at the top of a new lesson. The Atlas and Passport also show these connections.
+## Find your way around
 
-## Passport and neurons
+| If you want to… | Open | Try this |
+| --- | --- | --- |
+| Follow an unexpected question | **Discover** | Queue an idea for later or explore a subject outside your usual interests. |
+| Work from your own reading | **Source Library** | Save a PDF, EPUB, DOCX, Markdown file or plain text. Attach up to three sources at once. |
+| See the math | **Learn** | Ask for a labeled triangle, a worked equation or a comparison table. |
+| Change the rules | **Lab** | Ask for a falling ball with adjustable gravity and a live speed reading. |
+| Connect two ideas | **Atlas** | Pick two concepts and trace the shortest path between them. |
+| Check what stuck | **Recall** | Review the cards due today, then revisit the lesson behind a missed answer. |
+| Track your streak | **Passport** | Start with one million fictional neurons and earn more as you study. |
 
-Open **Passport** from the workspace, menu or command palette. Subject stamps open saved lessons. A concept counts as mastered when at least one completed lesson covering it has a current independent pass on all of its Recall cards. Lessons with no cards remain in practice. This is an estimate based on the lesson as a whole.
+**Shortcut** · Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to jump to a lesson, lab, theme or page.
 
-Neurons are fictional points for learning activity. Each browser starts at 1,000,000. The illustration adds points over the prefrontal cortex as the balance grows.
+## Privacy and backups
 
-- Earn 100 once per local calendar day by pressing Continue, completing a lesson, submitting a marked exercise or scheduled review, or creating or revising a lab. Passive reading time does not affect the balance.
-- Earn another 25 for each consecutive day after day one, capped at 150 extra per day from day seven.
-- Earn 300 once for each new lesson completion. Earn 50 per independent correct answer without corrections, up to ten answers per day.
-- Each fully missed day after study begins resets the streak and deducts 50, up to 150 per break. The starting million is protected. An unfinished day never counts as missed.
-- The score is calculated from local activity and saved lab creation dates when you return. Previous answers and lab builds count. Older completions without a recorded completion event do not get a retroactive bonus. Deleting a lesson or lab removes its contribution. Use Library's JSON backup to transfer saved activity, suggestions and trails.
+- **Your key.** The browser talks directly to Google. **Remember in browser** is on by default. Choose **Session only** for the current tab. Scripts on the same site can read browser storage. Use **Wipe key** to remove the stored key.
+- **Your sources.** UNFOLD extracts text locally. Engines cannot browse the web. When you submit a request with sources attached, Google receives the source names and up to 8,000 characters of selected text in total, along with the prompt. Avoid sensitive material.
+- **Your progress.** Data stays in this browser for this site. Before clearing site data or switching domains, use **Library → Export JSON**. Keep your original documents. Backups omit keys, saved source text and cross-questioning sessions, but can include notes, source names and quotations.
 
-## Start an engine
+## Under the hood
 
-1. Get a key from [Google AI Studio](https://aistudio.google.com/apikey) for an eligible project. Restrict it to the Gemini API and appropriate referrers where supported. Set project spending and quota limits with Google.
-2. Select **Add engine** in the workspace or open the engine room in Settings. Add your Gemini API key and select **Start engine**. UNFOLD calls each Gemini model an engine. Remember in browser is selected by default. The validated key stays in localStorage for this site and browser profile. Choose Session only for tab-scoped sessionStorage. Changing this setting for a connected key moves it immediately. Both are readable by same-origin scripts and potentially by extensions or other users of the browser. Avoid shared devices. Wipe key removes both copies in this tab. Other open tabs may retain their own in-memory/session copies. Revoke a compromised key in AI Studio.
-3. Validation lists engines over HTTPS directly from the browser. The SDK sends the credential in a request header. There is no application server proxy. This avoids giving a key to the app server but requires browser CORS access to Google and exposes the credential to the local browser runtime. Never embed it in source, URLs or shared screenshots.
-4. Google may use free-tier inputs and outputs to improve products. Billing-enabled projects use paid data terms. See [Google’s terms](https://ai.google.dev/gemini-api/terms) and [billing guide](https://ai.google.dev/gemini-api/docs/billing). Do not submit secrets or sensitive data. Selected lesson excerpts, answers, notes chosen for card generation, recent topics and graph labels may be sent with relevant prompts.
-5. models.list does not expose billing status. A validated key starts in free access. To enable paid profiles, explicitly verify with a Neon generation capped at one output token (potential charge), or declare billing manually. Access is scoped to the current app session. The API remains authoritative. A zero free-tier quota response re-locks paid profiles. Ordinary rate limits and daily caps are surfaced without background retries.
-6. Choose a topic or a seed. Reopening in Library uses IndexedDB. Stop cancels local streaming, but cannot guarantee cancellation of Google processing or charges. An invalid JSON response can incur one additional repair call.
+[Next.js](app) and React power the interface. [Dexie](lib/db) stores study data in IndexedDB. The [Gemini client](lib/ai/client.ts) checks generated responses against [Zod schemas](lib/schemas) before rendering. [Lab calculations](lib/simulations) run locally.
 
-The loading text changes with the task. A 503 service outage shows “Our engines are frying. Try again later.” Retry submits the original request again, including any attached passages. To change the material, submit an edited request.
+<details>
+<summary><strong>Run checks and browser tests</strong></summary>
 
-## Sources
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run e2e
+```
 
-Engines in UNFOLD cannot search the web. For a more specific explanation, open **Sources** under the prompt on Desk or Learn, in the lesson tutor, or in the Lab builder. Attach up to three files (20 MB each) or paste notes. Supported files include searchable PDF, DOCX, DRM-free EPUB, plain text and Markdown. Image-only pages have no readable text. For a scanned source, paste the relevant text or supply a searchable copy.
+Playwright uses system Chromium when available. Otherwise, run `npx playwright install chromium` before the browser tests. The suite starts a production server on port 3105 and simulates Gemini responses, so it needs no live key.
 
-Files are read in your browser. UNFOLD selects up to 8,000 characters of text across all sources using query terms and page numbers. It samples across the document for general questions. Open **Preview excerpts** to see the selection. Long books can lose context, so try a chapter or a specific page. There is no indexing call to Google.
+</details>
 
-When you generate a lesson, ask the tutor, start cross-questioning or build a lab, Google receives selected passages and file names with that prompt. Tutor sources stay attached to subsequent typed questions in the same lesson until removed. Other tools and automatic suggestions do not attach your files. One-off attachments stay in memory until you leave the page. Select **Save** to keep the full extracted text for later use. Lesson and tutor source names are saved with the generated text, which may include quotations. These can appear in backups. Check citations against the original documents.
+[Full field guide](docs/guide.md) · [Code map](docs/guide.md#code-map) · [Known limits](docs/guide.md#limits)
 
-## Read it. Defend it.
+---
 
-**Source Library** at `/sources` stores the extracted text of books, papers and named notes in this browser’s IndexedDB. Keep your originals. Search by title, open **View text** to rename or find a passage, or choose **Lesson**, **Lab** or **Cross-question me** to attach the source to a new prompt. No engine runs until you submit. In any composer, open **Sources → Use saved sources** to reuse material. Removing an attachment leaves the library copy intact. Deleting a library copy leaves open attachments and previously generated answers intact.
-
-**Cross-questioning** at `/cross` also works from a lesson’s Learning tools. It sends the title and up to four short concept definitions from that lesson. You can inspect these before starting. Describe your topic or claim and optionally attach sources. The first request generates an opening question and compact grading criteria. Each answer triggers a single request for feedback and the next question or final takeaway. A malformed response may trigger one repair request. Follow-ups use the criteria, current question, answer and a brief history instead of resending the full source selection. Check feedback and citations against your originals.
-
-The five stages are Explain, Connect, Apply, Challenge and Defend. A solid answer advances one stage, a partial answer keeps the current stage and a miss drops one stage, within those bounds. Five answers finish a session. A solid answer counts toward the usual daily cap for independent answers. Answers autosave after grading. Open **Previous sessions** to resume or review without regenerating, or delete a session and its associated study activity.
-
-Saved source text and cross-questioning sessions live only in this browser on this site. Library JSON backups omit both. Backups still include study events, material quoted in saved lessons and source names used there. Clearing site data or changing the site address can make local material unavailable.
-
-## Build a lab with Gemini
-
-Open `/lab`, describe the system, adjustable quantities and measurements, and select Auto, 2D or 3D. Start an engine and check its ID before choosing **Create lab**. The selector lists Gemini text profiles and compatible Flash IDs returned by Google, subject to access settings. Inclusion in the engine list does not guarantee access or quota. A failed design can trigger one additional repair request.
-
-The Lab opens on your prompt and saved work. **Pre-made previews** opens all five original tools at `/lab/tools`. They are also available directly from the homepage. **Customize in Lab** carries the preview settings into an editable prompt without calling Google. Navigating to the previews and back keeps a new draft in memory until refresh. Your workspace and lessons also have links into the builder.
-
-Gemini returns a scene description, parameters, formulas, measurements and a suggested experiment. Drag sliders, scrub time or press Play for timed scenes. Rotate 3D scenes by dragging or using the arrow keys. **Save settings** changes the initial slider values. A revision sends your instructions, the previous design and current controls to Google, then saves a separate lab. A failed revision leaves the previous lab intact.
-
-Generated labs are stored in this browser and included in Library JSON backups. Other browsers need an import to open a saved lab link. Use Library to back up your projects before clearing site data. Backups include prompts and may contain personal information. Never enter credentials as part of a prompt.
-
-The custom scene renderer supports points, rings, labels, lines, arrows, rectangles and sampled curves, up to eight controls, five readings and 720 samples per frame. The arithmetic parser in `lib/simulations/expression.ts` accepts bounded formulas over declared numeric controls and common math functions. Scene validation checks identifiers, ranges and sample values. It cannot establish scientific accuracy. This is a geometric and formula-based simulation tool. It does not run arbitrary programs, generate meshes, or solve general differential equations.
-
-## Carbon in 3D and mobile navigation
-
-Open `/lab/3d` or select **Carbon in 3D** in the gallery. Drag a model or focus it and press the arrow keys to rotate. Shift increases the step. Use the slider or plus and minus keys for zoom. Tap an atom or use the previous and next atom buttons to inspect its visible bonded neighbors. Orange marks the selection and its bonds. Switch between ball and stick and packed spheres. Rotate starts automatic motion, which pauses while the viewer is hidden. Reset restores the current model’s initial view.
-
-The models are idealized. C₆₀ is a truncated icosahedron. Diamond and graphite show finite fragments with incomplete coordination at cut edges. Graphite uses two AB-stacked layers. Sphere sizes and bond lengths are illustrative. These are geometric models, without force or energy calculations. The viewer uses local 3D coordinates, perspective projection and a depth-sorted canvas renderer. It requires neither WebGL nor an API key. **Study** opens a related question in the lesson composer, where generation requires a key.
-
-On small screens the bottom navigation opens Desk, Discover, Learn, Lab and Library. The top menu lists the remaining destinations. The reader’s step strip jumps to a block and marks bookmarked steps with a dot. Use the bookmark icon to toggle a mark. Focus mode hides the bottom navigation. Reduced motion in the browser or Settings suppresses decorative motion. You can still rotate models manually or start playback.
-
-## Scientific notation, tables and diagrams
-
-Learn and the Gemini tutor accept prompts like “Give me a right triangle problem with a labeled diagram” and “Compare copper and aluminum by density and conductivity in a table.” Use “text only” to skip drawings and tables, including in Visual mode. A lesson can combine both formats, and a tutor reply can include both alongside the same question.
-
-UNFOLD checks the request in the browser. It sends Gemini a smaller set of allowed formats for that request. No separate engine call chooses a format or draws the result. The selection rules recognize English cues and can miss ambiguous requests. Ask explicitly for a diagram or table if needed. Invalid model output can still trigger one repair attempt. Check actual usage in Observatory.
-
-- Unicode symbols such as Δ, π, Ω, H₂O and m/s² display directly. Inline math between dollar signs and display equations render with KaTeX.
-- Tables have 2–6 columns and up to 12 rows. Scroll sideways on narrow screens.
-- The app turns validated points, line segments, arrows, circles and angles into an SVG. Distances use the same scale on each axis. The app never runs model-provided SVG markup. Check generated measurements and labels against the problem.
-- JSON backups keep the diagrams and data. Markdown exports include the figure description and a readable table.
-
-## Interactive figures and navigation
-
-- Open `/lab/curves` without a key. Drag the underlined coefficients, press the arrow keys over a focused number, or use the sliders. Shift and an arrow change a coefficient by one. Move the probe along the plot and pin a baseline for comparison. The vertical tick interval adjusts to keep both probe values visible. Sine uses radians. Exponential uses base two.
-- Select **Visual** when generating a lesson to require a figure. A curve asks for a prediction before revealing the changed output. Numerical results come from the local math functions. Gemini supplies the prompt and interpretation. Each curve changes one coefficient at fixed x. Saved predictions and diagram frames travel with the lesson in a JSON backup. Temporary drag positions and slider edits reset when you leave the block.
-- Select or drag diagram nodes. Focus a node to move it with arrow keys. Use the step controls or play the sequence. Existing diagram blocks get these controls when reopened. **Show visual**, **Step by step**, **Plot a curve** and **What if?** request a new block with your key. Only use the plot tool for topics where the supported functions make sense. Treat generated models as proposals to check.
-- **Focus mode** hides the site navigation and side panels. Outline and Notes remain available as drawers. In the app use **Ctrl+K** or **⌘K** to open the command palette, then search for a page, lesson, lab or theme. Enter opens the selection. Escape closes the palette.
-- The home illustration has six approximate anatomical landmarks. Labels can be explored without a key. Region explanations and follow-up questions use Gemini on demand. The last region answer and graph-specific scenario are cached separately from lesson exports.
-- In Atlas select a concept to isolate neighbors, expand by one connection or trace a shortest path to another concept. Traversal works in both directions. Arrows preserve the direction of the stored relationship. A connection is not necessarily a prerequisite.
-
-The Curve preview only accepts the registered function families and bounded numeric inputs in `lib/simulations/curves.ts`. The custom Lab uses its own numeric interpreter. Never execute model-provided JavaScript or insert model-supplied SVG. The interactive diagrams in `components/Figures.tsx` construct SVG with React from validated labels and indices.
-
-## Engine profiles
-
-These are the product brief’s requested IDs. The registry is not evidence of availability, eligibility, pricing or supported features on your project. Check [Google's model page](https://ai.google.dev/gemini-api/docs/models) and the list returned for your key. Settings shows reported input and output caps. Switch engines explicitly when an ID is missing or incompatible.
-
-|Symbol|Profile|ID|Access|Supported depth|Default|
-|---|---|---|---|---|---|
-|H|Hydrogen|gemini-4-hydrogen|Free|low → xhigh|high|
-|He|Helium|gemini-helium|Free|minimal → xhigh|high|
-|Li|Lithium alias|gemini-3.5-flash-lite|Free|minimal → high|minimal|
-|Si|Silicon alias|gemini-3.8-flash|Free|low → high|medium|
-|Ne|Neon|gemini-4-neon|Paid|low → xhigh|high|
-|C|Carbon|gemini-4-carbon|Paid|low → high|medium|
-|Xe|Xenon alias|gemini-3.1-pro-preview|Paid|low → high|high|
-|U|Uranium alias|custom Gemini text ID|Paid|low → high for unknown IDs|medium|
-
-Reflex, Standard, Deep, Overthink, Dialectic and Research request minimal, low, medium, high, high and xhigh respectively. Adaptive begins at medium and adjusts between low and xhigh. The resolver clamps to the nearest allowed level for the actual ID. No thinking budget is sent. Summaries are opt-in and may be absent. Thinking tokens count toward the output cap and are billed at the output rate. Deep reasoning can substantially increase latency and cost. Auto-route on a paid key uses Helium for light requests and Neon or Carbon for demanding modes. Unknown custom models may reject the settings.
-
-## Code map
-
-- `app/[[...path]]/page.tsx` dispatches App Router paths. `components/Shell.tsx` hydrates preferences and revalidates the selected browser key. Zustand holds UI state. Canvas converts an original stippled anatomic illustration to a cached, theme-colored mask.
-- `lib/ai/client.ts` isolates SDK access, validation, abort signals, JSON streaming, one repair and usage collection. Only validated artifacts render. SDK retries are disabled. `models.ts`, `errors.ts` and `skills.ts` hold capabilities, failure policy and teaching instructions.
-- `lib/schemas` defines Zod block, lesson, export and tool contracts. To add a block, add a unique type literal and bounded fields to the discriminated union, implement its renderer and exhaustive switch case in Blocks, then add malformed and valid tests. The runner passes a JSON schema in the system instructions and requests JSON MIME output. Use JSON-representable Zod fields. Keep custom refinements for cross-field validation. Never pass generated HTML through. Markdown is allowlisted, KaTeX disables trusted commands, diagrams are data only and simulations use registered IDs.
-- Extend the skills registry with an objective, allowed block kinds, activation conditions and completion criterion. The factory supplies the contract, prompt and progression instruction. Wire an action to the skill and test its output. Extend the mode registry separately for sequencing and learning style.
-- `lib/db` stores generated lessons, progress, study events, recall cards, batches, edges, source documents, exam sessions, usage and preferences with Dexie. Library JSON merges by ID and includes study data, without credentials, settings or telemetry. Export before clearing site data. Backups can contain private notes. Redaction covers the active key and common token patterns. Never paste credentials into learning material. Browser storage can be cleared or evicted and does not sync across devices.
-- `lib/simulations` holds vacuum, sinusoidal wave and geometry functions. Lab animation uses elapsed time, visibility-aware frames and slider controls for keyboard access. Large chart, graph, simulation and reader modules load on demand.
-
-## Verification
-
-Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, and `npm run e2e`. Playwright uses system Chromium at /usr/bin/chromium when present, otherwise install it with `npx playwright install chromium`. The suite serves the project on port 3105 after the production build. Vitest mocks the SDK inside tests. Playwright intercepts model list, billing probe and streamed generation at the Google HTTPS boundary. No live API key is needed. Test fixtures are excluded from production imports.
-
-## Limits
-
-Google responses, references, generated challenges and rubric marks require independent checking. Reviews use configurable intervals after independent correct answers and a ten-minute retry after errors or assistance. Atlas understanding is inferred from independent scheduled reviews of the associated lesson. Learning time counts visible 15-second intervals in the reader. Usage shows only returned token fields. The optional USD estimates use locally configured reference rates per million tokens and omit unpriced calls. Xenon has a reference rate through 200k input tokens. Caching, tier discounts, partial responses, tools and other pricing factors can make estimates incomplete. Consult Google for actual charges.
+<p align="center"><strong>UNFOLD.</strong> &nbsp; No cheap dopamine hits.</p>
