@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/workspace.png" width="32%" alt="The UNFOLD workspace with the question Why does ice float?">
+  <img src="docs/images/workspace.png" width="32%" alt="Workspace with a link to Learn, the neuron balance, streak, curiosity queue and labs">
   <img src="docs/images/curves.png" width="32%" alt="Curve lab comparing a shifted sine wave with its dashed baseline">
   <img src="docs/images/carbon.png" width="32%" alt="Carbon in 3D showing a fullerene cage with one atom and its three bonds highlighted">
 </p>
@@ -42,7 +42,7 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000) or jump straight to the [lab gallery](http://localhost:3000/lab/tools).
 
-To generate content, open **Workspace → Add engine**, enter a [Gemini API key](https://aistudio.google.com/apikey) and select **Start engine**. UNFOLD calls each Gemini model an *engine*. Availability, quotas and charges depend on your Google project. [Check engine settings and costs →](docs/guide.md#start-an-engine)
+To generate content, open **Learn → Add engine**, enter a [Gemini API key](https://aistudio.google.com/apikey) and select **Start engine**. UNFOLD calls each Gemini model an *engine*. Availability, quotas and charges depend on your Google project. [Check engine settings and costs →](docs/guide.md#start-an-engine)
 
 ## Deploy on Vercel
 
@@ -54,6 +54,7 @@ Each visitor supplies their own key in the browser. **Keep API keys out of the r
 
 | If you want to… | Open | Try this |
 | --- | --- | --- |
+| Pick up where you left off | **Workspace** | Resume a lesson, review due cards or open a saved lab. Choose **What are we learning today?** to start something new. |
 | Follow an unexpected question | **Discover** | Queue an idea for later or explore a subject outside your usual interests. |
 | Work from your own reading | **Source Library** | Save a PDF, EPUB, DOCX, Markdown file or plain text. Attach up to three sources at once. |
 | See the math | **Learn** | Ask for a labeled triangle, a worked equation or a comparison table. |

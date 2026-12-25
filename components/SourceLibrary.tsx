@@ -234,7 +234,7 @@ export function SourceLibrary() {
                 {active === doc.id ? 'Close text' : 'View text'}
               </button>
               {[
-                ['app', 'Lesson'],
+                ['learn', 'Lesson'],
                 ['lab', 'Lab'],
                 ['cross', 'Cross-question me'],
               ].map(([route, label]) => (

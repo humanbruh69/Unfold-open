@@ -150,10 +150,13 @@ async function setup(page: Page, fromHome = false) {
     await expect(page.getByLabel('Gemini API key')).toHaveCount(0)
     await page.getByRole('link', { name: 'Start learning' }).click()
     await page.waitForURL('**/app')
+    await expect(page.locator('main form, main .sources')).toHaveCount(0)
+    await page.getByRole('link', { name: 'What are we learning today?' }).click()
+    await page.waitForURL('**/learn')
     await page.getByLabel('Topic', { exact: true }).fill('Numbers and parity')
-    await page.locator('.askBox').getByRole('button', { name: 'Add engine' }).click()
   }
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'Paper')
+  await page.locator('.learnComposer').getByRole('button', { name: 'Add engine' }).click()
   await page.getByLabel('Gemini API key').fill('test-key')
   await page.getByText('Start engine', { exact: true }).click()
   await expect(page.locator('.badge')).toHaveText(/Gemini free/i)
@@ -648,6 +651,7 @@ test('homepage rabbit hole opens an editable question without generating a lesso
     animations: 'disabled',
   })
   await page.getByRole('link', { name: /German history at 2 AM/ }).click()
+  await expect(page).toHaveURL(/\/learn\?topic=/)
   const draft = page.getByLabel('Topic', { exact: true })
   await expect(draft).toHaveValue(/Berlin Wall/)
   await draft.fill('How did Berlin change after 1989?')
@@ -665,6 +669,8 @@ test('Passport earns neurons, follows on-demand Rabbit Hole paths and reopens th
   })
   await page.goto('/app')
   await expect(page.locator('.passportStrip')).toContainText('1,000,000 neurons')
+  await expect(page.getByLabel('Topic', { exact: true })).toHaveCount(0)
+  await page.getByRole('link', { name: 'What are we learning today?' }).click()
   await page.getByLabel('Topic', { exact: true }).fill('Parity of numbers')
   await page.getByRole('button', { name: 'Generate lesson' }).click()
   await page.getByRole('button', { name: 'B · Four' }).click()
@@ -843,7 +849,9 @@ test('Engine key survives a fresh tab, switches storage immediately and can be w
   await expect(tab.locator('.badge')).toHaveText(/Gemini free/i)
   const other = await context.newPage()
   await other.goto('/learn')
-  await expect(other.getByText('Start engine', { exact: true })).toBeEnabled()
+  await expect(
+    other.locator('.learnComposer').getByText('Add engine', { exact: true })
+  ).toBeEnabled()
   await expect(other.locator('.badge')).toHaveText(/Add engine/i)
   await tab.locator('.badge').click()
   await expect(tab.getByLabel('Session only')).toBeChecked()
@@ -918,8 +926,11 @@ test('Source Library saves only on request and reuses extracted text in a lab an
   await expect(page.locator('.sourceItem')).toContainText('Number theory')
   await page.getByLabel('Remove Number theory').click()
   await expect(page.locator('.sourceItem')).toHaveCount(0)
-  await page.goto('/app')
-  await page.locator('.sources>summary').click()
+  await page.goto('/sources')
+  await page.locator('.shelfActions').getByText('Lesson', { exact: true }).click()
+  await expect(page).toHaveURL(/\/learn\?source=/)
+  await expect(page.locator('.sourceItem')).toContainText('Number theory')
+  await page.getByLabel('Remove Number theory').click()
   await page.getByText('Use saved sources').click()
   await page.locator('.pickerList button').click()
   await expect(page.locator('.sourceItem')).toContainText('Number theory')
@@ -998,4 +1009,50 @@ test('Adaptive cross-questioning resumes, grades five rounds, records neurons an
   await expect(page.locator('.answerLog article')).toHaveCount(5)
   expect(sent).toHaveLength(6)
   expect(errors).toEqual([])
+})
+
+test('Workspace hands off queued questions to Learn and keeps their settings until generation', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 810 })
+  const errors = await setup(page)
+  await page.goto('/discover')
+  await page.getByText('Generate batch', { exact: false }).click()
+  await page.locator('.discoveryItem').first().getByText('+ Queue').click()
+  await expect(page.getByText('Queued ✓')).toBeVisible()
+  const sent: string[] = []
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().includes('streamGenerateContent'))
+      sent.push(r.postData() || '')
+  })
+  await page.goto('/app')
+  await expect(page.locator('main form,main .modes,main .sources')).toHaveCount(0)
+  await page.getByRole('link', { name: /Curiosity 0/ }).click()
+  await expect(page.getByLabel('Topic', { exact: true })).toHaveValue('Curiosity 0')
+  await expect(page.getByText('From your queue · Easy · 5 min')).toBeVisible()
+  expect(sent).toHaveLength(0)
+  await page.getByRole('button', { name: 'Generate lesson' }).click()
+  await expect(page.getByText('Choose the even number.')).toBeVisible()
+  expect(sent).toHaveLength(1)
+  expect(JSON.parse(sent[0]).contents[0].parts[0].text).toContain(
+    '5-minute interactive lesson on "Curiosity 0". Target difficulty "Easy"'
+  )
+  await page.goto('/app')
+  await expect(page.getByText('Continue learning')).toBeVisible()
+  await expect(page.locator('.deskShelves')).not.toContainText('Curiosity 0')
+  expect(errors).toEqual([])
+})
+
+test('Legacy Workspace deep links open editable drafts in Learn without an engine', async ({
+  page,
+}) => {
+  const question = 'Why does 2 + 2 = 4? & π'
+  await page.goto('/app?topic=' + encodeURIComponent(question))
+  await expect(page).toHaveURL(/\/learn\?topic=/)
+  await expect(page.getByLabel('Topic', { exact: true })).toHaveValue(question)
+  await page
+    .locator('.learnComposer')
+    .getByRole('link', { name: /Turn this question into a lab/ })
+    .click()
+  await expect(page.getByLabel('What do you want to build?')).toHaveValue(question)
 })

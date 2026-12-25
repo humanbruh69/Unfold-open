@@ -323,7 +323,9 @@ function Round({ session: s }: { session: Session }) {
               <Link className="primary" href="/cross">
                 New session →
               </Link>
-              <Link href={{ pathname: '/app', query: { topic: s.topic } }}>Study this topic →</Link>
+              <Link href={{ pathname: '/learn', query: { topic: s.topic } }}>
+                Study this topic →
+              </Link>
             </div>
           </section>
         )}

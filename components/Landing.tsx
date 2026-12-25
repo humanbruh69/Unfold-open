@@ -90,7 +90,7 @@ export function Landing() {
       </section>
       <Link
         className="nightQuestion"
-        href={{ pathname: '/app', query: { topic: midnightQuestion } }}
+        href={{ pathname: '/learn', query: { topic: midnightQuestion } }}
       >
         <div className="nightClock" aria-hidden="true">
           <svg viewBox="-60 -60 120 120" fill="none" stroke="currentColor">

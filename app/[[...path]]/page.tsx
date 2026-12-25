@@ -1,7 +1,7 @@
 import { SourceLibrary } from '@/components/SourceLibrary'
 import { Cross } from '@/components/Cross'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import Passport from '@/components/Passport'
 import { Landing } from '@/components/Landing'
 import { Dashboard } from '@/components/Dashboard'
@@ -24,12 +24,19 @@ export default async function Page({
   if (more || (id && !['learn', 'lab'].includes(page))) notFound()
   const query = await searchParams
   const source = typeof query.source === 'string' ? query.source : undefined
+  const topic = typeof query.topic === 'string' ? query.topic.slice(0, 1500) : ''
   switch (page) {
     case undefined:
       return <Landing />
     case 'app': {
-      const topic = String((await searchParams).topic ?? '').slice(0, 1500)
-      return <Dashboard source={source} key={JSON.stringify([source, topic])} initial={topic} />
+      // Keep existing links into the former Workspace composer usable.
+      if (topic || source) {
+        const draft = new URLSearchParams()
+        if (topic) draft.set('topic', topic)
+        if (source) draft.set('source', source)
+        redirect('/learn?' + draft.toString())
+      }
+      return <Dashboard />
     }
     case 'sources':
       return <SourceLibrary />
@@ -64,10 +71,7 @@ export default async function Page({
           <h1>
             Learn<i>.</i>
           </h1>
-          <Composer
-            key={String((await searchParams).topic ?? '')}
-            initial={String((await searchParams).topic ?? '')}
-          />
+          <Composer key={JSON.stringify([topic, source])} initial={topic} source={source} />
         </div>
       )
     case 'lab':

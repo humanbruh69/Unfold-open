@@ -96,11 +96,11 @@
 .steps article:hover .engraving {
   transform: rotate(7deg);
 }
-.askPanel .spiral {
-  transition: rotate 1.2s cubic-bezier(0.2, 0.65, 0.2, 1);
+.startLesson .spiral {
+  transition: transform 1.2s cubic-bezier(0.2, 0.65, 0.2, 1);
 }
-.askPanel:focus-within .spiral {
-  rotate: 16deg;
+.startLesson:is(:hover, :focus-visible) .spiral {
+  transform: rotate(-2deg);
 }
 .engraving {
   animation: tiltPlate 0.55s ease-out both;

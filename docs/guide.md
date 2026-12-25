@@ -18,9 +18,11 @@ Run `npm run build` followed by `npm start`. Use HTTPS outside localhost for bro
 
 The homepage at `/` introduces the learning tools, with an explorable brain, links to all five pre-made previews and answers about keys and storage. **Open app** and **Start learning** lead to `/app`. Bookmark that address to go straight to your workspace.
 
-Enter a topic or select a suggested question. The controls below the prompt change the engine, learning style, duration and thinking mode. Connecting a key keeps your draft in the prompt. Generating a lesson takes a separate action. Search matches let you reopen existing lessons without regenerating them.
+**Workspace** at `/app` is your dashboard. Check your neurons and streak, review due cards, and return to your lessons and labs. You’ll see up to three unfinished lessons, or your most recent lessons if you finished them all. The curiosity queue shows up to three questions from Discover. The app logo and **Desk** on mobile take you back here.
 
-The workspace shows up to three unfinished lessons (or recent lessons if all are complete), cards due now and up to three queued questions from Discover. These appear as you study in this browser. The app logo goes to the workspace. Use **Homepage** in the sidebar or mobile menu to return to the introduction. Existing paths such as `/learn`, `/library` and `/lab/curves` still work directly.
+**What are we learning today?** opens **Learn** at `/learn`. Draft a question and attach sources before connecting an engine. Once connected, choose your engine, learning style, duration and thinking mode. **Generate lesson** sends the request. You can also turn your question into a lab. Search matches let you reopen existing lessons without regenerating them.
+
+Opening a queued question from Workspace fills in the Learn prompt without generating anything. Keep the suggested difficulty and duration or select **Use my settings**. Editing the question switches to your own settings. Completing generation with the original question clears it from the queue.
 
 ## Rabbit Hole Mode
 
@@ -41,7 +43,7 @@ Neurons are fictional points for learning activity. Each browser starts at 1,000
 ## Start an engine
 
 1. Get a key from [Google AI Studio](https://aistudio.google.com/apikey) for an eligible project. Restrict it to the Gemini API and appropriate referrers where supported. Set project spending and quota limits with Google.
-2. Select **Add engine** in the workspace or open the engine room in Settings. Add your Gemini API key and select **Start engine**. UNFOLD calls each Gemini model an engine. Remember in browser is selected by default. The validated key stays in localStorage for this site and browser profile. Choose Session only for tab-scoped sessionStorage. Changing this setting for a connected key moves it immediately. Both are readable by same-origin scripts and potentially by extensions or other users of the browser. Avoid shared devices. Wipe key removes both copies in this tab. Other open tabs may retain their own in-memory/session copies. Revoke a compromised key in AI Studio.
+2. Select **Add engine** in Learn or open the engine room in Settings. Add your Gemini API key and select **Start engine**. UNFOLD calls each Gemini model an engine. Remember in browser is selected by default. The validated key stays in localStorage for this site and browser profile. Choose Session only for tab-scoped sessionStorage. Changing this setting for a connected key moves it immediately. Both are readable by same-origin scripts and potentially by extensions or other users of the browser. Avoid shared devices. Wipe key removes both copies in this tab. Other open tabs may retain their own in-memory/session copies. Revoke a compromised key in AI Studio.
 3. Validation lists engines over HTTPS directly from the browser. The SDK sends the credential in a request header. There is no application server proxy. This avoids giving a key to the app server but requires browser CORS access to Google and exposes the credential to the local browser runtime. Never embed it in source, URLs or shared screenshots.
 4. Google may use free-tier inputs and outputs to improve products. Billing-enabled projects use paid data terms. See [Google’s terms](https://ai.google.dev/gemini-api/terms) and [billing guide](https://ai.google.dev/gemini-api/docs/billing). Do not submit secrets or sensitive data. Selected lesson excerpts, answers, notes chosen for card generation, recent topics and graph labels may be sent with relevant prompts.
 5. models.list does not expose billing status. A validated key starts in free access. To enable paid profiles, explicitly verify with a Neon generation capped at one output token (potential charge), or declare billing manually. Access is scoped to the current app session. The API remains authoritative. A zero free-tier quota response re-locks paid profiles. Ordinary rate limits and daily caps are surfaced without background retries.
@@ -51,7 +53,7 @@ The loading text changes with the task. A 503 service outage shows “Our engine
 
 ## Sources
 
-Engines in UNFOLD cannot search the web. For a more specific explanation, open **Sources** under the prompt on Desk or Learn, in the lesson tutor, or in the Lab builder. Attach up to three files (20 MB each) or paste notes. Supported files include searchable PDF, DOCX, DRM-free EPUB, plain text and Markdown. Image-only pages have no readable text. For a scanned source, paste the relevant text or supply a searchable copy.
+Engines in UNFOLD cannot search the web. For a more specific explanation, open **Sources** under the prompt in Learn, in the lesson tutor, or in the Lab builder. Attach up to three files (20 MB each) or paste notes. Supported files include searchable PDF, DOCX, DRM-free EPUB, plain text and Markdown. Image-only pages have no readable text. For a scanned source, paste the relevant text or supply a searchable copy.
 
 Files are read in your browser. UNFOLD selects up to 8,000 characters of text across all sources using query terms and page numbers. It samples across the document for general questions. Open **Preview excerpts** to see the selection. Long books can lose context, so try a chapter or a specific page. There is no indexing call to Google.
 

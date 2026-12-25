@@ -1169,9 +1169,6 @@ progress {
 .sources[open] > summary svg:last-child {
   transform: rotate(180deg);
 }
-.dashboard .sources {
-  margin-top: 14px;
-}
 .sourceBody {
   display: grid;
   gap: 12px;

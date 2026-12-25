@@ -4,7 +4,6 @@
 .deskLinks a,
 .sectionHead a,
 .deskTitle span,
-.deskModes summary,
 .dueStrip {
   display: flex;
   align-items: center;
@@ -118,8 +117,7 @@
   padding: 16px 0;
   margin: 0;
 }
-.faq summary::-webkit-details-marker,
-.deskModes summary::-webkit-details-marker {
+.faq summary::-webkit-details-marker {
   display: none;
 }
 .faq details[open] svg {
@@ -314,72 +312,112 @@ footer.wrap span {
   font-size: 11px;
   color: var(--muted);
 }
-.askPanel {
+.startLesson {
+  display: flex;
   position: relative;
+  gap: clamp(16px, 3vw, 48px);
+  align-items: center;
+  justify-content: space-between;
+  isolation: isolate;
+  padding: clamp(24px, 3vw, 48px);
   background: var(--accent);
   color: var(--button);
-  border: 1px solid var(--button);
+  border: 1px solid;
   overflow: hidden;
-  padding: clamp(24px, 2.45vw, 42px);
 }
-.spiral {
+.startLesson:hover {
+  text-decoration: none;
+  box-shadow: 4px 4px var(--ink);
+}
+.startLesson span {
+  max-width: 13em;
+  font: 700 clamp(34px, 4vw, 64px)/1 'Space Grotesk';
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+.startArrow {
+  padding: 12px;
+  width: clamp(54px, 5.6vw, 84px);
+  height: auto;
+  border-radius: 50%;
+  background: var(--button);
+  color: var(--accent);
+  stroke-width: 1.7;
+}
+.startMark {
+  position: relative;
+  flex: none;
+  width: clamp(176px, 22vw, 320px);
+  display: grid;
+  place-items: center;
+}
+.startMark .spiral {
   position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%) rotate(-18deg);
-  width: 33%;
+  z-index: -1;
+  width: 125%;
+  transform: rotate(-18deg);
   pointer-events: none;
 }
-.promptArea {
-  position: relative;
-  width: 66%;
+.deskShelves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 44px);
 }
-.promptArea > label {
-  font: 700 clamp(26px, 2.45vw, 42px)/1.06 'Space Grotesk';
-  letter-spacing: -0.055em;
+.deskShelves .listItem {
+  flex-wrap: nowrap;
 }
-.askBox {
-  margin: 21px 0 18px;
-  display: flex;
-  align-items: stretch;
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--button);
-  padding: 6px;
-  box-shadow: 3px 3px var(--button);
-}
-.askBox input#question {
-  flex: 1;
-  border: 0;
-  padding: 9px 12px;
-}
-.askBox button {
-  background: var(--ink);
-  color: var(--paper);
-  padding: 12px 16px;
+.deskShelves .listItem .mono {
   white-space: nowrap;
+  flex-shrink: 0;
 }
-.deskModes summary {
-  font-size: 13px;
-  font-weight: 550;
-  width: fit-content;
-  margin: 0;
+.learnComposer > label {
+  font: 700 clamp(22px, 2.5vw, 32px)/1.08 'Space Grotesk';
+  letter-spacing: -0.05em;
 }
-.deskModes summary:hover {
-  text-decoration: underline;
+.learnActions .lessonToLab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
-.deskModes .modes {
-  padding: 13px;
-  margin-top: 12px;
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid;
+.learnComposer .sources + .sourceCue {
+  margin-top: -12px;
 }
-.deskModes .pick {
-  font-size: 13px;
+.learnActions .primary {
+  margin-left: auto;
 }
-.deskModes .mono {
-  font-size: 11px;
+.deskMain .seeds {
+  margin: 8px 0 0;
+}
+@media (max-width: 760px) {
+  .deskShelves {
+    grid-template-columns: 1fr;
+  }
+  .startLesson {
+    padding: 25px 18px;
+  }
+  .startLesson span {
+    font-size: clamp(25px, 6.8vw, 37px);
+    max-width: 62%;
+  }
+  .startMark {
+    width: 92px;
+  }
+  .startMark .spiral {
+    width: 184px;
+  }
+}
+@media (max-width: 520px) {
+  .learnActions .primary {
+    width: 100%;
+    justify-content: center;
+  }
+  .startLesson span {
+    max-width: 58%;
+  }
+  .deskShelves .launchStudio {
+    font-size: 16px;
+    padding: 16px;
+  }
 }
 .sectionHead {
   margin-bottom: 18px;
@@ -391,15 +429,6 @@ footer.wrap span {
 }
 .sectionHead a:hover {
   text-decoration: underline;
-}
-.dashboard .seeds {
-  margin: 0;
-}
-.dashboard .seeds button {
-  font-size: 16px;
-}
-.dashboard .seeds button .engraving {
-  width: 58px;
 }
 .dueStrip {
   border-block: 1px solid;
@@ -436,18 +465,9 @@ footer.wrap span {
   .steps .engraving {
     width: 82px;
   }
-  .dashboard .seeds > div {
-    grid-template-columns: repeat(2, 1fr);
-  }
   .appBody .labShelf .between {
     font-size: 16px;
     padding: 12px 10px;
-  }
-  .promptArea {
-    width: 75%;
-  }
-  .spiral {
-    right: -6%;
   }
 }
 @media (max-width: 1050px) {
@@ -487,13 +507,6 @@ footer.wrap span {
     grid-template-columns: 1fr;
     gap: 18px;
   }
-  .spiral {
-    right: -11%;
-    width: 39%;
-  }
-  .promptArea {
-    width: 80%;
-  }
 }
 @media (max-width: 700px) {
   .steps {
@@ -518,21 +531,6 @@ footer.wrap span {
   }
   .steps h3 {
     font-size: 23px;
-  }
-  .promptArea {
-    width: 100%;
-  }
-  .spiral {
-    width: 37%;
-    right: -5%;
-    top: 20%;
-    opacity: 0.19;
-  }
-  .askBox {
-    margin-top: 18px;
-  }
-  .dashboard .seeds > div {
-    grid-template-columns: 1fr;
   }
   .deskBar {
     height: 60px;
@@ -612,39 +610,6 @@ footer.wrap span {
   }
 }
 @media (max-width: 540px) {
-  .askPanel {
-    padding: 21px 17px;
-  }
-  .promptArea > label {
-    max-width: 76%;
-    font-size: clamp(24px, 6.8vw, 32px);
-    text-wrap: balance;
-  }
-  .spiral {
-    width: 37%;
-    top: 13%;
-    right: -5%;
-    opacity: 1;
-    transform: translateY(-40%) rotate(-30deg);
-  }
-  .askBox {
-    display: block;
-    padding: 5px;
-  }
-  .askBox input#question {
-    padding: 10px 6px;
-    width: 100%;
-    font-size: 16px;
-  }
-  .askBox button {
-    width: 100%;
-    padding: 10px;
-  }
-  .deskModes summary {
-    gap: 6px;
-    font-size: 12px;
-    flex-wrap: wrap;
-  }
   .faq {
     gap: 12px;
   }
@@ -698,10 +663,6 @@ footer.wrap span {
   }
   .sectionHead a {
     font-size: 12px;
-  }
-  .deskModes summary {
-    font-size: 11px;
-    gap: 5px;
   }
   .frontBar .brand {
     font-size: 19px;
