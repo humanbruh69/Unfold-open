@@ -1,0 +1,1001 @@
+import { test, expect, type Page } from '@playwright/test'
+import { measured, readings, generatedLab, revisedLab, visualLesson, sample, steps } from './data'
+async function setup(page: Page, fromHome = false) {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  let probes = 0,
+    examined = 0
+  await page.context().route('https://generativelanguage.googleapis.com/**', async (route) => {
+    const req = route.request(),
+      url = req.url()
+    expect(url).not.toContain('test-key')
+    const headers = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': '*',
+      'access-control-allow-methods': 'GET, POST, OPTIONS',
+    }
+    if (req.method() === 'OPTIONS') return route.fulfill({ headers, status: 204 })
+    if (req.method() === 'GET')
+      return route.fulfill({
+        headers,
+        json: {
+          models: [
+            {
+              name: 'models/gemini-helium',
+              inputTokenLimit: 100000,
+              outputTokenLimit: 16000,
+              supportedGenerationMethods: ['generateContent'],
+            },
+          ],
+        },
+      })
+    const usageMetadata = {
+      promptTokenCount: 50,
+      candidatesTokenCount: 100,
+      thoughtsTokenCount: 10,
+      totalTokenCount: 160,
+    }
+    if (url.includes(':generateContent')) {
+      probes++
+      if (probes === 1)
+        return route.fulfill({
+          headers,
+          status: 429,
+          json: {
+            error: { code: 429, message: 'free_tier limit: 0', status: 'RESOURCE_EXHAUSTED' },
+          },
+        })
+      return route.fulfill({ headers, json: { candidates: [], usageMetadata } })
+    }
+    const body = req.postData() || ''
+    if (body.includes('test engine outage')) {
+      await new Promise((resolve) => setTimeout(resolve, 4000))
+      return route.fulfill({
+        headers,
+        status: 503,
+        json: {
+          error: {
+            code: 503,
+            status: 'UNAVAILABLE',
+            message: 'Service is temporarily unavailable.',
+          },
+        },
+      })
+    }
+    const data =
+      oralFixture(body, () => examined++) ??
+      (body.includes('Find three unexpected connections')
+        ? {
+            items: [
+              {
+                subject: 'Music',
+                question: 'How can a rhythm alternate between odd and even beats?',
+                why: 'A pulse can group beats in pairs.',
+              },
+              {
+                subject: 'Physics',
+                question: 'How does parity relate to mirrors?',
+                why: 'Reflection flips a spatial coordinate.',
+              },
+              {
+                subject: 'Computing',
+                question: 'How does a parity bit work?',
+                why: 'One extra bit records whether a count is even.',
+              },
+            ],
+          }
+        : body.includes('How does a parity bit work?')
+          ? {
+              ...sample,
+              title: 'Counting bits',
+              subject: 'Computing',
+              concepts: [{ name: 'Bit', definition: 'Binary digit' }],
+            }
+          : body.includes('motion data in a table') && !body.includes('explain in prose')
+            ? readings
+            : body.includes('triangle with its diagram')
+              ? {
+                  ...sample,
+                  title: 'Missing side',
+                  description: 'Using the Pythagorean theorem.',
+                  blocks: [measured, ...sample.blocks],
+                }
+              : body.includes('UNFOLD lab renderer')
+                ? body.includes('make it helical')
+                  ? revisedLab
+                  : generatedLab
+                : body.includes('Explore the tangent')
+                  ? steps
+                  : body.includes('slopes exercise')
+                    ? visualLesson
+                    : body.includes('curiosity-provoking')
+                      ? {
+                          items: Array.from({ length: 6 }, (_, i) => ({
+                            title: 'Curiosity ' + i,
+                            minutes: 5,
+                            subject: 'Physics',
+                            difficulty: 'Easy',
+                          })),
+                        }
+                      : body.includes('one new block')
+                        ? { type: 'explanation', text: 'Answered by tutor.' }
+                        : sample)
+    const text = JSON.stringify(data)
+    const chunks = [
+      {
+        candidates: [
+          {
+            content: {
+              role: 'model',
+              parts: [{ thought: true, text: 'Brief summary.' }, { text: text.slice(0, 12) }],
+            },
+          },
+        ],
+      },
+      {
+        candidates: [
+          { content: { role: 'model', parts: [{ text: text.slice(12) }] }, finishReason: 'STOP' },
+        ],
+        usageMetadata,
+      },
+    ]
+    return route.fulfill({
+      headers,
+      contentType: 'text/event-stream',
+      body: chunks.map((c) => 'data: ' + JSON.stringify(c) + '\n\n').join(''),
+    })
+  })
+  await page.goto(fromHome ? '/' : '/learn')
+  if (fromHome) {
+    await expect(page.getByLabel('Gemini API key')).toHaveCount(0)
+    await page.getByRole('link', { name: 'Start learning' }).click()
+    await page.waitForURL('**/app')
+    await page.getByLabel('Topic', { exact: true }).fill('Numbers and parity')
+    await page.locator('.askBox').getByRole('button', { name: 'Add engine' }).click()
+  }
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'Paper')
+  await page.getByLabel('Gemini API key').fill('test-key')
+  await page.getByText('Start engine', { exact: true }).click()
+  await expect(page.locator('.badge')).toHaveText(/Gemini free/i)
+  return errors
+}
+test('key → lesson → tutor → discovery → atlas → recall → telemetry → keyless library', async ({
+  page,
+}) => {
+  const errors = await setup(page)
+  await page.getByText('Why do objects fall', { exact: false }).click()
+  await expect(page.getByText('Choose the even number.')).toBeVisible()
+  await page.screenshot({ path: 'scratch/reader.png' })
+  await expect(page.getByText('Four is divisible by two.')).toHaveCount(0)
+  await page.getByRole('button', { name: 'B · Four' }).click()
+  await expect(page.getByText('Correct · Four')).toBeVisible()
+  await page.getByLabel('Notes', { exact: true }).fill('My notes')
+  await page.getByLabel('Show thought summaries').check()
+  await page.getByLabel('Ask tutor').fill('Explain this')
+  await page.getByRole('button', { name: 'Ask tutor' }).click()
+  await expect(page.locator('.response').getByText('Answered by tutor.')).toBeVisible()
+  await expect(page.getByText('Thought summary').first()).toBeVisible()
+  await page.goto('/discover')
+  await expect(page.locator('.badge')).toHaveText(/Gemini free/i)
+  await page.getByText('Generate batch', { exact: false }).click()
+  await expect(page.getByText('Curiosity 5')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('Curiosity 5')).toBeVisible()
+  await page.goto('/atlas')
+  await page.locator('.react-flow__node').first().waitFor()
+  await page.screenshot({ path: 'scratch/atlas.png' })
+  await page.getByText('List view').click()
+  await expect(page.getByRole('button', { name: /Parity ·/ })).toBeVisible()
+  await page.goto('/recall')
+  // Cards scheduled in the same millisecond can appear in either order.
+  await expect(page.getByText(/2 due/)).toBeVisible()
+  const answer = page.getByRole('button', { name: 'B · Four' })
+  if (await answer.isVisible()) await answer.click()
+  else {
+    await expect(page.getByRole('heading', { name: 'Is four even?' })).toBeVisible()
+    await page.getByRole('button', { name: 'Reveal solution' }).click()
+    await page.getByRole('button', { name: 'I got it' }).click()
+  }
+  await page.getByText('Schedule next review').click()
+  await expect(page.getByText(/1 due/)).toBeVisible()
+  await page.goto('/observatory')
+  await expect(page.getByRole('heading', { name: '480' })).toBeVisible()
+  await page.screenshot({ path: 'scratch/analytics.png' })
+  await page.goto('/library')
+  await expect(page.getByText('Numbers in pairs')).toBeVisible()
+  await expect(page.locator('.badge')).toHaveText(/Gemini free/i)
+  const file = page.waitForEvent('download')
+  await page.getByText('Export JSON').click()
+  const stream = await (await file).createReadStream()
+  let content = ''
+  for await (const chunk of stream) content += chunk
+  expect(content).not.toContain('test-key')
+  expect(JSON.parse(content).lessons[0].notes).toBe('My notes')
+  await page.locator('.badge').click()
+  await page.getByText('Wipe key').click()
+  await page.keyboard.press('Escape')
+  await page.goto('/library')
+  await page.getByRole('link', { name: /Numbers in pairs/ }).click()
+  await expect(page.getByLabel('Notes', { exact: true })).toHaveValue('My notes')
+  expect(errors).toEqual([])
+})
+test('paid probe denial and opt-in verification', async ({ page }) => {
+  await setup(page)
+  await page.getByRole('button', { name: 'He', exact: true }).click()
+  await page.getByRole('button', { name: 'Neon paid' }).click()
+  await page.getByText('Verify Paid Access').click()
+  await expect(page.getByRole('alert')).toContainText('zero free quota')
+  await page.getByText('Verify Paid Access').click()
+  await expect(page.locator('.badge')).toHaveText(/Gemini paid/i)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'He', exact: true }).click()
+  await page.getByRole('button', { name: 'Neon paid' }).click()
+  await expect(page.locator('.miniModel')).toHaveText('Ne')
+})
+for (const width of [320, 375, 768, 1440])
+  test('responsive ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    for (const path of [
+      '/',
+      '/app',
+      '/passport',
+      '/sources',
+      '/cross',
+      '/lab',
+      '/lab/tools',
+      '/learn',
+      '/settings',
+      '/lab/geometry',
+      '/lab/free-fall',
+      '/lab/wave',
+      '/lab/curves',
+      '/lab/3d',
+      '/discover',
+      '/observatory',
+      '/library',
+      '/recall',
+      '/atlas',
+    ]) {
+      await page.goto(path)
+      await page.locator('main h1').waitFor()
+      await page.evaluate(() => document.fonts.ready)
+      await page.waitForFunction(() => document.documentElement.dataset.theme === 'Paper')
+      if (path === '/') await page.waitForSelector('.painted')
+      if (path === '/' || path === '/app')
+        await page.screenshot({
+          path: 'scratch/' + (path === '/app' ? 'desk' : '') + width + '.png',
+          fullPage: true,
+          animations: 'disabled',
+        })
+      if (path.startsWith('/lab/') && path !== '/lab/tools')
+        await page.getByText('Reset', { exact: true }).click()
+      const overflow = await page.evaluate(() =>
+        [...document.querySelectorAll('body *')]
+          .filter((el) => el.getBoundingClientRect().right > innerWidth + 1)
+          .map((el) => el.tagName + '.' + el.className)
+          .slice(0, 4)
+      )
+      expect
+        .soft(await page.evaluate(() => document.body.scrollWidth), path + ' ' + overflow)
+        .toBeLessThanOrEqual(width)
+    }
+  })
+test('theme persists and labs work offline from Gemini', async ({ page }) => {
+  await page.goto('/settings')
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'Paper')
+  await page.getByRole('button', { name: 'Blueprint' }).click()
+  await page.goto('/lab/free-fall')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'Blueprint')
+  await page.getByLabel('height', { exact: true }).press('Home')
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await expect(page.locator('.readout')).toContainText('= 0 m ')
+  await page.getByText('Ask Gemini about this state').click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.goto('/lab/geometry')
+  await page.getByLabel('ax', { exact: true }).press('Home')
+  await page.getByLabel('bx', { exact: true }).press('Home')
+  await expect(page.locator('.readout')).toContainText('Slope undefined')
+  await page.goto('/lab/wave')
+  await page.getByLabel('frequency', { exact: true }).press('End')
+  await expect(page.locator('.readout')).toContainText('20 m/s')
+})
+test('interactive visual lesson, saved predictions, sequence and atlas path', async ({ page }) => {
+  const errors = await setup(page)
+  await page.getByLabel('Learning mode').selectOption('Visual')
+  await page.getByLabel('Topic', { exact: true }).fill('slopes exercise')
+  await page.getByText('Generate lesson').click()
+  await expect(page.getByText('Where will y land?')).toBeVisible()
+  await expect(page.getByText('The output doubles', { exact: false })).toHaveCount(0)
+  await page.getByText('Higher', { exact: true }).click()
+  await expect(page.getByText('The output doubles', { exact: false })).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('The output doubles', { exact: false })).toBeVisible()
+  await page.getByRole('button', { name: 'Bookmark step' }).click()
+  await expect(page.locator('.lessonRail button').first()).toHaveAttribute('data-saved', 'true')
+  await page.locator('.lessonRail button').nth(1).click()
+  await expect(page.locator('.lessonRail [aria-current]')).toHaveAttribute('aria-label', /step 2/)
+  await page.locator('.lessonRail button').first().click()
+  await expect(page.getByRole('button', { name: 'Bookmark step' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
+  await page.getByText('Focus mode', { exact: true }).click()
+  await expect(page.locator('header')).toBeHidden()
+  await page.screenshot({ path: 'scratch/focus.png', fullPage: true, animations: 'disabled' })
+  await page.getByText('Exit focus').click()
+  await page.getByLabel('What if?', { exact: true }).fill('Explore the tangent')
+  await page.getByRole('button', { name: 'Explore →', exact: true }).click()
+  await expect(page.locator('.response').getByText('Find the starting slope.')).toBeVisible()
+  await page.getByText('Continue →').click()
+  await page.getByLabel('Next frame').click()
+  await page.setViewportSize({ width: 375, height: 812 })
+  await expect(page.locator('.figureStage')).toBeVisible()
+  const icon = await page.getByRole('button', { name: 'Reset layout' }).locator('svg').boundingBox()
+  expect(icon!.width).toBeLessThan(25)
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(375)
+  await page.screenshot({
+    path: 'scratch/diagram-mobile.png',
+    fullPage: true,
+    animations: 'disabled',
+  })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(page.getByText('determines')).toBeVisible()
+  await page.getByRole('button', { name: 'Explore Input' }).press('Enter')
+  await expect(page.getByText('given', { exact: true })).toBeVisible()
+  await page.getByText('Continue →').click()
+  await page.getByLabel('Next frame').click()
+  await expect(page.getByText('Increase the slope.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('Increase the slope.')).toBeVisible()
+  await page.goto('/atlas')
+  await page.getByText('List view').click()
+  await page.getByRole('button', { name: /Slope ·/ }).click()
+  await page.getByRole('button', { name: 'Isolate neighbors' }).click()
+  await page.getByLabel('Trace path to…').selectOption('Integers')
+  await expect(page.locator('.pathTrail li')).toHaveCount(3)
+  expect(errors).toEqual([])
+})
+test('brain explorer, keyboard palette and curve lab without key', async ({ page }) => {
+  await page.goto('/')
+  await page.waitForSelector('.painted')
+  await page.getByRole('button', { name: 'Frontal lobe' }).click()
+  await page.getByRole('dialog').getByText('Cerebellum', { exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Cerebellum' })).toBeVisible()
+  await page.screenshot({ path: 'scratch/brain-open.png' })
+  await page.keyboard.press('Escape')
+  await page.getByRole('link', { name: 'Open app', exact: true }).click()
+  await page.waitForURL('**/app')
+  await expect(page.locator('.deskTitle .mono')).toBeVisible()
+  await page.keyboard.press('Control+k')
+  await page.getByLabel('Search commands').fill('Curve lab')
+  await page.keyboard.press('Enter')
+  await page.waitForURL('**/lab/curves')
+  await page.getByLabel('Function').selectOption('Quadratic')
+  await page.getByText('Pin baseline').click()
+  await page.getByLabel('Scale', { exact: true }).press('ArrowRight')
+  await expect(page.locator('.curveHead')).toContainText('2.1')
+  await page.getByRole('slider', { name: 'Scrub a' }).press('ArrowRight')
+  await expect(page.getByLabel('Scale', { exact: true })).toHaveValue('2.2')
+  const bounds = await page.getByRole('slider', { name: 'Scrub c' }).boundingBox()
+  if (!bounds) throw Error('Missing coefficient')
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x + bounds.width / 2 + 45, bounds.y + bounds.height / 2)
+  await page.mouse.up()
+  await expect(page.getByLabel('Vertical shift', { exact: true })).toHaveValue('1')
+  await page.locator('.plot').click({ position: { x: 100, y: 100 } })
+  await expect(page.getByLabel('Probe', { exact: true })).not.toHaveValue('1.5')
+  await page.getByLabel('Probe', { exact: true }).press('ArrowRight')
+  await page.getByLabel('Function').selectOption('Sine')
+  await page.screenshot({ path: 'scratch/curve.png', fullPage: true, animations: 'disabled' })
+  await page.getByText('Reset', { exact: true }).click()
+  await expect(page.getByLabel('Probe', { exact: true })).toHaveValue('1.5')
+})
+
+test('homepage to workspace, saved progress, reviews and navigation', async ({ page }) => {
+  const errors = await setup(page, true)
+  await expect(page.getByLabel('Topic', { exact: true })).toHaveValue('Numbers and parity')
+  await page.getByRole('button', { name: 'Generate lesson' }).click()
+  await expect(page.getByText('Choose the even number.')).toBeVisible()
+  await page.getByRole('button', { name: 'B · Four' }).click()
+  await page.getByText('Continue →').click()
+  await page.getByRole('link', { name: 'Workspace', exact: true }).click()
+  await expect(page.getByText('Continue learning')).toBeVisible()
+  await expect(page.getByText(/Step 2 of/)).toBeVisible()
+  await expect(page.locator('.dueStrip')).toContainText('2 cards due')
+  await page.getByRole('button', { name: 'Hide sidebar' }).click()
+  await expect(page.locator('.sidebar')).toBeHidden()
+  await page.getByRole('button', { name: 'Show sidebar' }).click()
+  await page.getByRole('link', { name: /Numbers in pairs/ }).click()
+  await expect(page.getByText(/Step 2 \//)).toBeVisible()
+  await page.setViewportSize({ width: 375, height: 800 })
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.getByRole('dialog').getByRole('link', { name: 'Workspace', exact: true }).click()
+  await page.locator('.dueStrip').click()
+  await expect(page.getByRole('heading', { name: 'Recall.' })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('carbon viewer selection, rotation, zoom and mobile lab navigation', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/lab')
+  await page.getByText('Pre-made previews').click()
+  await page.locator('.carbonFeature').click()
+  await page.waitForURL('**/lab/3d')
+  const scene = page.locator('.instrument canvas')
+  await expect(scene).toBeVisible()
+  await expect(page.locator('.atomReadout')).toContainText('3 bonded neighbors')
+  await page.screenshot({ path: 'scratch/carbon.png', animations: 'disabled', fullPage: true })
+  const pixels = () => scene.evaluate((el) => (el as HTMLCanvasElement).toDataURL())
+  await page.waitForFunction(() => document.querySelector('canvas')!.width > 300)
+  const initial = await pixels()
+  await scene.press('ArrowRight')
+  await expect.poll(async () => (await pixels()) !== initial).toBe(true)
+  await scene.press('+')
+  await expect(page.getByRole('slider', { name: 'Zoom' })).toHaveValue('105')
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await expect.poll(async () => (await pixels()) === initial).toBe(true)
+  const atom = await page.locator('.atomReadout output').innerText()
+  await page.getByRole('button', { name: 'Next atom' }).click()
+  await expect(page.locator('.atomReadout output')).not.toHaveText(atom, { useInnerText: true })
+  const bounds = await scene.boundingBox()
+  if (!bounds) throw Error('Missing canvas')
+  await scene.click({
+    position: {
+      x: bounds.width / 2 - 0.08361 * bounds.height * 0.422,
+      y: bounds.height / 2 + 0.12902 * bounds.height * 0.422,
+    },
+  })
+  await expect(page.locator('.atomReadout output')).toHaveText(atom, { useInnerText: true })
+  await page.getByRole('button', { name: 'Diamond' }).click()
+  await expect(page.locator('.atomReadout')).toContainText('4 bonded neighbors')
+  await page.getByRole('button', { name: 'Packed spheres' }).click()
+  await page.getByRole('button', { name: 'Rotate', exact: true }).click()
+  await expect(page.getByText('Pause', { exact: true })).toBeVisible()
+  const box = (await scene.boundingBox())!
+  await page.mouse.move(box.x + 120, box.y + 160)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 210, box.y + 188, { steps: 4 })
+  await page.mouse.up()
+  await expect(page.getByRole('button', { name: 'Rotate', exact: true })).toBeVisible()
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.getByRole('button', { name: 'Graphite' }).click()
+  await expect(page.locator('.atomReadout')).toContainText('3 bonded neighbors')
+  await page.screenshot({
+    path: 'scratch/carbonMobile.png',
+    animations: 'disabled',
+    fullPage: true,
+  })
+  await page.locator('.phoneDock').getByText('Desk').click()
+  await page.waitForURL('**/app')
+  await expect(page.locator('.phoneDock [aria-current]')).toHaveText('Desk')
+  expect(errors).toEqual([])
+})
+
+test('build custom lab, adjust, revise, reopen offline and export', async ({ page }) => {
+  const errors = await setup(page)
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/lab')
+  await expect(page.locator('.badge')).toHaveText(/Gemini free/i)
+  await expect(page.locator('.labShelf')).toHaveCount(0)
+  await page.screenshot({ path: 'scratch/studio.png', animations: 'disabled' })
+  await page
+    .getByLabel('What do you want to build?')
+    .fill('Let me adjust stiffness on a horizontal spring.')
+  await page.getByRole('button', { name: '2D', exact: true }).click()
+  await page.getByText('Create lab', { exact: true }).click()
+  await expect(page.locator('.liveValues')).toContainText('3.1416')
+  await page.getByLabel('Stiffness', { exact: true }).press('End')
+  await expect(page.locator('.liveValues')).toContainText('1.5708')
+  await page.getByRole('button', { name: 'Save settings' }).click()
+  await expect(page.getByText('Saved on this device')).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Stiffness', { exact: true })).toHaveValue('16')
+  await page.getByLabel('Time', { exact: true }).press('ArrowRight')
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await page.getByRole('button', { name: 'Pause', exact: true }).click()
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.screenshot({ path: 'scratch/studioRun.png', animations: 'disabled' })
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(375)
+  await page.getByLabel('What would you change?').fill('make it helical')
+  await page.getByRole('button', { name: '3D', exact: true }).click()
+  await page.getByRole('button', { name: 'Create revision' }).click()
+  await expect(page.locator('h1')).toContainText('Helical spring')
+  const path = page.locator('.labDrawing path').first()
+  const before = await path.getAttribute('d')
+  await page.locator('.labDrawing').press('ArrowLeft')
+  await expect(path).not.toHaveAttribute('d', before!)
+  await page.getByText(/Previous version/).click()
+  await expect(page.locator('h1')).toContainText('Spring oscillator')
+  await page.locator('.badge').click()
+  await page.getByText('Wipe key').click()
+  await page.keyboard.press('Escape')
+  await page.goto('/lab')
+  await expect(page.locator('.ownLab')).toHaveCount(2)
+  await page.getByText('Helical spring').click()
+  await expect(page.locator('.labDrawing')).toBeVisible()
+  await page.goto('/library')
+  const file = page.waitForEvent('download')
+  await page.getByText('Export JSON').click()
+  const stream = await (await file).createReadStream()
+  let content = ''
+  for await (const chunk of stream) content += chunk
+  expect(content).not.toContain('test-key')
+  expect(JSON.parse(content).labs).toHaveLength(2)
+  expect(errors).toEqual([])
+})
+test('homepage previews and a dedicated preview button that preserves a lab draft', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('#labs a[href^="/lab/"]')).toHaveCount(5)
+  await page.getByText('Create your own lab').click()
+  await page.getByLabel('What do you want to build?').fill('Pendulum draft')
+  await page.getByText('Pre-made previews').click()
+  await expect(page.locator('main a[href^="/lab/"]')).toHaveCount(5)
+  await page.getByText('← Create a lab').click()
+  await expect(page.getByLabel('What do you want to build?')).toHaveValue('Pendulum draft')
+})
+
+test('customize a preview using the current controls without making a request', async ({
+  page,
+}) => {
+  await page.goto('/lab/wave')
+  await page.getByLabel('frequency', { exact: true }).press('End')
+  await page.getByText('Customize in Lab').click()
+  await expect(page.getByLabel('What do you want to build?')).toHaveValue(/frequency \(5 Hz\)/)
+  await expect(
+    page.locator('.studioComposer').getByText('Add engine', { exact: true })
+  ).toBeVisible()
+})
+
+test('selective diagrams, scientific notation and tables on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const errors = await setup(page)
+  const contracts: string[] = []
+  page.on('request', (req) => {
+    if (req.method() === 'POST' && req.url().includes('streamGenerateContent')) {
+      contracts.push(req.postDataJSON().systemInstruction.parts[0].text)
+    }
+  })
+  await page.getByLabel('Topic', { exact: true }).fill('Right triangle with its diagram')
+  await page.getByText('Generate lesson').click()
+  const drawing = page.getByRole('img', { name: /Right triangle ABC/ })
+  await expect(drawing).toBeVisible()
+  await expect(drawing.locator('line')).toHaveCount(3)
+  await expect(page.locator('.exercise .katex')).toHaveCount(1)
+  await expect(page.getByText('5 cm', { exact: true })).toHaveCount(0)
+  await page.locator('.reading > article').first().screenshot({ path: 'scratch/mathmobile.png' })
+  expect(contracts).toHaveLength(1)
+  expect(contracts[0]).toContain('"figure"')
+  expect(contracts[0]).not.toContain('"table"')
+  await page.getByText('Continue →').click()
+  async function ask(text: string) {
+    await page.getByText('Notes & tutor').click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByLabel('Ask tutor').fill(text)
+    await dialog.getByRole('button', { name: 'Ask tutor' }).click()
+  }
+  await ask('Show motion data in a table')
+  await expect(page.getByRole('columnheader', { name: 'Acceleration (m/s²)' })).toBeVisible()
+  await expect(page.locator('.response .katex')).toHaveCount(1)
+  await expect(page.locator('.response strong').filter({ hasText: 'measurements' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true
+  )
+  await page.locator('.response').screenshot({ path: 'scratch/tablemobile.png' })
+  expect(contracts[1]).toContain('"table"')
+  expect(contracts[1]).not.toContain('"figure"')
+  await ask('Please explain in prose')
+  await expect(page.locator('.response').getByText('Answered by tutor.')).toBeVisible()
+  expect(contracts).toHaveLength(3)
+  expect(contracts[2]).not.toMatch(/"(figure|table|curve|diagram)"/)
+  await page.reload()
+  await expect(page.getByRole('table')).toBeVisible()
+  await page.getByText('Previous', { exact: true }).click()
+  await expect(drawing).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('Discover filters have clear resets and cards keep their lesson settings', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await setup(page)
+  await page.goto('/discover')
+  await expect(page.getByLabel('Session duration')).toHaveCount(0)
+  const duration = page.getByLabel('Duration', { exact: true })
+  const difficulty = page.getByLabel('Difficulty', { exact: true })
+  await expect(duration.locator('option:checked')).toHaveText('Any duration')
+  await expect(difficulty.locator('option:checked')).toHaveText('Any difficulty')
+  await duration.selectOption('5 min')
+  await difficulty.selectOption('Beginner')
+  const request = () =>
+    page
+      .waitForRequest((r) => r.method() === 'POST' && r.url().includes('streamGenerateContent'))
+      .then((r) => r.postDataJSON().contents[0].parts[0].text)
+  const batch = request()
+  await page.getByText('Generate batch', { exact: false }).click()
+  expect(await batch).toContain('"duration":"5 min"')
+  await expect(page.getByText('Curiosity 5')).toBeVisible()
+  await duration.selectOption('')
+  await difficulty.selectOption('')
+  const lesson = request()
+  await page.locator('.discoveryItem').first().getByText('Learn →').click()
+  expect(await lesson).toContain(
+    '5-minute interactive lesson on "Curiosity 0". Target difficulty "Easy"'
+  )
+  await expect(page.getByText('Choose the even number.')).toBeVisible()
+})
+
+test('homepage rabbit hole opens an editable question without generating a lesson', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  let requests = 0
+  page.on('request', (r) => {
+    if (r.url().includes('streamGenerateContent')) requests++
+  })
+  await page.goto('/')
+  await page.waitForSelector('.painted')
+  await page.evaluate(() => document.fonts.ready)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('MORE FOLDS')
+  await page.screenshot({
+    path: 'scratch/brand-mobile.png',
+    fullPage: true,
+    animations: 'disabled',
+  })
+  await page.getByRole('link', { name: /German history at 2 AM/ }).click()
+  const draft = page.getByLabel('Topic', { exact: true })
+  await expect(draft).toHaveValue(/Berlin Wall/)
+  await draft.fill('How did Berlin change after 1989?')
+  expect(requests).toBe(0)
+})
+
+test('Passport earns neurons, follows on-demand Rabbit Hole paths and reopens them offline', async ({
+  page,
+}) => {
+  const errors = await setup(page)
+  const requests: string[] = []
+  page.on('request', (req) => {
+    if (req.method() === 'POST' && req.url().includes('streamGenerateContent'))
+      requests.push(req.postData() || '')
+  })
+  await page.goto('/app')
+  await expect(page.locator('.passportStrip')).toContainText('1,000,000 neurons')
+  await page.getByLabel('Topic', { exact: true }).fill('Parity of numbers')
+  await page.getByRole('button', { name: 'Generate lesson' }).click()
+  await page.getByRole('button', { name: 'B · Four' }).click()
+  await expect(page.getByText('Correct · Four')).toBeVisible()
+  await page.getByText('Continue →').click()
+  await page.getByRole('button', { name: 'Complete lesson' }).click()
+  await expect(page.getByText('Lesson complete · +300 neurons')).toBeVisible()
+  expect(requests).toHaveLength(1)
+  await page.getByRole('button', { name: 'Find three connections' }).click()
+  await expect(page.locator('.rabbitPath')).toHaveCount(3)
+  expect(requests).toHaveLength(2)
+  expect(requests[1]).not.toContain('Four is divisible')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.locator('#rabbit').screenshot({ path: 'scratch/rabbit.png' })
+  await page.reload()
+  await page.getByRole('button', { name: /How does a parity bit/ }).click()
+  await expect(page.locator('.parentStudy')).toHaveText(/Numbers in pairs/)
+  expect(requests).toHaveLength(3)
+  expect(requests[2]).toContain('One extra bit')
+  await page.locator('.parentStudy').click()
+  await expect(page.getByRole('link', { name: /Reopen lesson/ })).toHaveCount(1)
+  await page.getByText('View Passport').click()
+  await expect(page.locator('.neuronTotal')).toHaveText('1,000,450')
+  await expect(page.locator('.trail')).toContainText('Counting bits')
+  await expect(page.locator('.stamps details')).toHaveCount(2)
+  await expect(page.locator('.neuronWeek')).toContainText('+450')
+  await page.screenshot({ path: 'scratch/passport.png', fullPage: true, animations: 'disabled' })
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.screenshot({
+    path: 'scratch/passportWide.png',
+    fullPage: true,
+    animations: 'disabled',
+  })
+  await page.goto('/recall')
+  for (let i = 0; i < 2; i++) {
+    await expect(page.getByText(new RegExp(4 - i + ' due'))).toBeVisible()
+    if (await page.getByRole('button', { name: 'B · Four' }).isVisible())
+      await page.getByRole('button', { name: 'B · Four' }).click()
+    else {
+      await page.getByLabel('Your answer').fill('Yes')
+      await page.getByText('Check answer', { exact: true }).click()
+      await page.getByText('I got it').click()
+    }
+    await page.getByText('Schedule next review').click()
+  }
+  await expect(page.getByText('2 due', { exact: false })).toBeVisible()
+  await page.goto('/passport')
+  await expect(page.locator('.neuronTotal')).toHaveText('1,000,550')
+  await expect(page.locator('#mastery summary')).toContainText('1 mastered')
+  await page.locator('.badge').click()
+  await page.getByText('Wipe key').click()
+  await page.keyboard.press('Escape')
+  await page.locator('.trail a').first().click()
+  await page.getByRole('link', { name: /Reopen lesson/ }).click()
+  await expect(page.locator('.parentStudy')).toBeVisible()
+  expect(requests).toHaveLength(3)
+  await page.goto('/library')
+  const file = page.waitForEvent('download')
+  await page.getByText('Export JSON').click()
+  const stream = await (await file).createReadStream()
+  let content = ''
+  for await (const chunk of stream) content += chunk
+  const backup = JSON.parse(content)
+  expect(
+    backup.lessons.find((s: { rabbit?: unknown }) => s.rabbit).rabbit.paths.items
+  ).toHaveLength(3)
+  expect(backup.events.filter((e: { action?: string }) => e.action === 'complete')).toHaveLength(1)
+  expect(errors).toEqual([])
+})
+
+import { zipSync, strToU8 } from 'fflate'
+test('Engine sources extract PDF, Word and ebook passages only on request', async ({ page }) => {
+  const paper = await page.context().newPage()
+  await paper.setContent('<p>Evidence from penguin colonies.</p>')
+  const pdf = await paper.pdf()
+  await paper.close()
+  await page.setViewportSize({ width: 390, height: 844 })
+  const errors = await setup(page)
+  const sent: string[] = []
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().includes('streamGenerateContent'))
+      sent.push(r.postData() || '')
+  })
+  await page.getByLabel('Topic', { exact: true }).fill('Explain the evidence')
+  await page.locator('.sources > summary').click()
+  await expect(page.locator('.sourceBody')).toContainText('can’t search the web')
+  await page.getByLabel('Attach sources').setInputFiles([
+    { name: 'research.pdf', mimeType: 'application/pdf', buffer: pdf },
+    {
+      name: 'book.epub',
+      mimeType: 'application/epub+zip',
+      buffer: Buffer.from(
+        zipSync({
+          'chapter.xhtml': strToU8('<html><body><p>Observations from book</p></body></html>'),
+        })
+      ),
+    },
+    {
+      name: 'draft.docx',
+      mimeType: 'application/octet-stream',
+      buffer: Buffer.from(
+        zipSync({
+          'word/document.xml': strToU8(
+            '<w:document xmlns:w="urn:test"><w:p><w:t>Word material</w:t></w:p></w:document>'
+          ),
+        })
+      ),
+    },
+  ])
+  await expect(page.locator('.sources>summary')).toContainText('3 attached')
+  await page.locator('.sourcePreview summary').click()
+  await expect(page.locator('.sourcePreview')).toContainText('penguin colonies')
+  await expect(page.locator('.sourcePreview')).toContainText('Observations from book')
+  await expect(page.locator('.sourcePreview')).toContainText('Word material')
+  await page.getByLabel('Remove draft.docx').click()
+  expect(sent).toHaveLength(0)
+  await page.screenshot({
+    path: 'scratch/engineSources.png',
+    fullPage: true,
+    animations: 'disabled',
+  })
+  await page.getByText('Generate lesson').click()
+  await expect(page.getByText('Choose the even number.')).toBeVisible()
+  expect(sent).toHaveLength(1)
+  expect(sent[0]).toContain('penguin colonies')
+  expect(sent[0]).toContain('Observations from book')
+  expect(sent[0]).not.toContain('Word material')
+  await page.locator('.sourceList summary').click()
+  await expect(page.locator('.sourceList')).toContainText('research.pdf')
+  await page.setViewportSize({ width: 1440, height: 950 })
+  await page.getByLabel('Ask tutor').fill('Explain this again')
+  await page.getByRole('button', { name: 'Ask tutor' }).click()
+  await expect(page.locator('.response')).toBeVisible()
+  expect(sent[1]).not.toMatch(/penguin colonies|attached excerpts|book.epub/)
+  await page.locator('.reader > aside .sources > summary').click()
+  await page.getByText('Paste text', { exact: true }).click()
+  await page.getByLabel('Source text').fill('An unrelated primary document')
+  await page.getByRole('button', { name: 'Attach text' }).click()
+  await page.getByLabel('Ask tutor').fill('Use my pasted notes')
+  await page.getByRole('button', { name: 'Ask tutor' }).click()
+  await expect(page.locator('.response')).toHaveCount(2)
+  expect(sent[2]).toContain('An unrelated primary document')
+  expect(errors).toEqual([])
+})
+
+test('Engine key language, spinner verbs and 503 feedback', async ({ page }) => {
+  await page.goto('/app')
+  await expect(page.locator('.badge')).toContainText('Add engine')
+  await page.locator('.badge').click()
+  await expect(page.getByRole('heading', { name: 'Add a key to start the engine' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await setup(page)
+  await page.getByLabel('Topic', { exact: true }).fill('test engine outage')
+  await page.getByText('Generate lesson').click()
+  await expect(page.locator('.job')).toContainText('Warming the engine')
+  await expect(page.locator('.job')).toContainText('Unfolding the topic')
+  await expect(page.locator('.error[role=alert]')).toContainText(
+    'Our engines are frying. Try again later.'
+  )
+  await expect(page.getByRole('button', { name: 'Switch engine' })).toBeVisible()
+})
+
+test('Engine key survives a fresh tab, switches storage immediately and can be wiped', async ({
+  page,
+  context,
+}) => {
+  await setup(page)
+  const tab = await context.newPage()
+  await page.close()
+  await tab.goto('/app')
+  await expect(tab.locator('.badge')).toHaveText(/Gemini free/i)
+  await tab.locator('.badge').click()
+  await expect(tab.getByLabel('Remember in browser')).toBeChecked()
+  await tab.getByLabel('Session only').check()
+  await tab.reload()
+  await expect(tab.locator('.badge')).toHaveText(/Gemini free/i)
+  const other = await context.newPage()
+  await other.goto('/learn')
+  await expect(other.getByText('Start engine', { exact: true })).toBeEnabled()
+  await expect(other.locator('.badge')).toHaveText(/Add engine/i)
+  await tab.locator('.badge').click()
+  await expect(tab.getByLabel('Session only')).toBeChecked()
+  await tab.getByLabel('Remember in browser').check()
+  await other.reload()
+  await expect(other.locator('.badge')).toHaveText(/Gemini free/i)
+  await tab.getByText('Wipe key', { exact: true }).click()
+  await tab.reload()
+  await other.reload()
+  for (const p of [tab, other]) {
+    await expect(p.locator('.badge')).toHaveText(/Add engine/i)
+    await expect(
+      p.evaluate(() => !localStorage.getItem('unfold.key') && !sessionStorage.getItem('unfold.key'))
+    ).resolves.toBe(true)
+  }
+})
+
+function oralFixture(body: string, index: () => number) {
+  const criteria = 'Show divisibility by two.'
+  if (body.includes('Open a five-round oral exam'))
+    return { question: 'Explain parity in your own words.', criteria }
+  if (!body.includes('Grade one oral exam answer')) return
+  const i = index()
+  const feedback = [
+    'You named the two cases.',
+    'Explain why that works.',
+    'Try forming pairs.',
+    'You found the leftover.',
+    'Each pair accounts for two.',
+  ][i]
+  const verdict = ['solid', 'partial', 'revisit', 'solid', 'solid'][i]
+  if (body.includes('Final round.'))
+    return { feedback, verdict, takeaway: 'Try grouping thirteen pebbles.' }
+  const question = [
+    'How does this relate to division?',
+    'What does the remainder tell you?',
+    'Can you pair up five stones?',
+    'Why do six stones pair up?',
+  ][i]
+  return { feedback, verdict, next: { question, criteria } }
+}
+
+test('Source Library saves only on request and reuses extracted text in a lab and lesson', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 810 })
+  const errors = await setup(page)
+  const sent: string[] = []
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().includes('streamGenerateContent'))
+      sent.push(r.postData() || '')
+  })
+  await page.locator('.sources>summary').click()
+  await page.getByLabel('Attach sources').setInputFiles(
+    ['keep.txt', 'private.txt'].map((name) => ({
+      name,
+      mimeType: 'text/plain',
+      buffer: Buffer.from('example from ' + name),
+    }))
+  )
+  await page.getByLabel('Save keep.txt to Source Library').click()
+  await expect(page.locator('.sourceItem').first()).toContainText('Saved')
+  await page.goto('/sources')
+  await expect(page.locator('.docName')).toHaveCount(1)
+  await expect(page.locator('.docName')).toHaveText('keep.txt')
+  await page.getByText('View text').click()
+  await expect(page.locator('.docText')).toContainText('example from keep.txt')
+  await page.getByLabel('Source title', { exact: true }).fill('Number theory')
+  await page.getByRole('button', { name: 'Rename' }).click()
+  await expect(page.locator('.docName')).toHaveText('Number theory')
+  await page.locator('.shelfActions').getByText('Lab', { exact: true }).click()
+  await expect(page.locator('.sourceItem')).toContainText('Number theory')
+  await page.getByLabel('Remove Number theory').click()
+  await expect(page.locator('.sourceItem')).toHaveCount(0)
+  await page.goto('/app')
+  await page.locator('.sources>summary').click()
+  await page.getByText('Use saved sources').click()
+  await page.locator('.pickerList button').click()
+  await expect(page.locator('.sourceItem')).toContainText('Number theory')
+  expect(sent).toHaveLength(0)
+  await page.getByLabel('Topic', { exact: true }).fill('Test parity')
+  await page.getByText('Generate lesson').click()
+  await expect(page.getByText('Choose the even number.')).toBeVisible()
+  expect(sent[0]).toContain('example from keep.txt')
+  expect(sent[0]).not.toContain('private.txt')
+  await page
+    .getByRole('link', { name: /Cross-question me/ })
+    .first()
+    .click()
+  await expect(page.locator('#claim')).toHaveValue('Numbers in pairs')
+  await page.goto('/sources')
+  await page.getByLabel('Delete Number theory').click()
+  await page.getByText('Delete source', { exact: true }).click()
+  await expect(page.locator('.docName')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('Adaptive cross-questioning resumes, grades five rounds, records neurons and limits source sharing', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 810 })
+  const errors = await setup(page)
+  const sent: string[] = []
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().includes('streamGenerateContent'))
+      sent.push(r.postData() || '')
+  })
+  await page.goto('/sources')
+  await page.getByLabel('Add files to library').setInputFiles({
+    name: 'paper.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Paper evidence about pairs'),
+  })
+  await page.locator('.shelfActions').getByText('Cross-question me').click()
+  await expect(page.locator('.sourceItem')).toContainText('paper.txt')
+  await page.locator('#claim').fill('Parity')
+  expect(sent).toHaveLength(0)
+  await page.getByText('Start five rounds').click()
+  await expect(page.getByText('Explain parity in your own words.')).toBeVisible()
+  expect(sent[0]).toContain('Paper evidence about pairs')
+  const answers = [
+    'Odd or even',
+    'Division by two',
+    'Unsure',
+    'Two pairs plus one',
+    'Three groups of two',
+  ]
+  for (let i = 0; i < 5; i++) {
+    await expect(page.locator('.oral')).toContainText(
+      'Round ' + (i + 1) + ' of 5 / ' + ['Explain', 'Connect', 'Connect', 'Explain', 'Connect'][i]
+    )
+    await page.getByLabel('Your answer').fill(answers[i])
+    await page
+      .getByRole('button', { name: i === 4 ? 'Finish round five' : 'Submit answer' })
+      .click()
+    await expect(page.locator('.feedback')).toContainText('Round ' + (i + 1) + ' /')
+    if (i === 0) {
+      await page.reload()
+      await expect(page.locator('.oral h2')).toContainText('How does this relate to division?')
+      await page.screenshot({ path: 'scratch/crossRound.png', fullPage: true })
+    }
+  }
+  await expect(page.getByText('3 of 5 solid answers')).toBeVisible()
+  await expect(page.getByText('Try grouping thirteen pebbles.')).toBeVisible()
+  expect(sent).toHaveLength(6)
+  expect(sent[1]).toContain('Odd or even')
+  expect(sent.slice(1).join('')).not.toContain('Paper evidence about pairs')
+  await page.goto('/passport')
+  await expect(page.locator('main')).toContainText('1,000,250')
+  await page.goto('/cross')
+  await page.getByText('Review answers', { exact: false }).click()
+  await expect(page.locator('.answerLog article')).toHaveCount(5)
+  expect(sent).toHaveLength(6)
+  expect(errors).toEqual([])
+})

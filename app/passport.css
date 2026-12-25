@@ -1,0 +1,276 @@
+.passportStrip {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  border-block: 1px solid var(--ink);
+  padding: 16px 2px;
+}
+.passportStrip > svg:first-child,
+.rabbitPanel .mono svg {
+  color: var(--accent);
+}
+.passportStrip > span:first-of-type {
+  font:
+    700 21px 'Space Grotesk',
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.passportStrip strong {
+  font: 500 14px var(--mono);
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+}
+.passportStrip:hover {
+  background: var(--wash);
+  text-decoration: none;
+}
+.passport section {
+  scroll-margin-top: 75px;
+}
+.cortexCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 6%;
+  align-items: center;
+  background: radial-gradient(var(--line) 0.7px, transparent 0.9px) right/16px 16px;
+  padding: clamp(18px, 3vw, 48px);
+}
+.cortexCard > div:first-child {
+  background: var(--paper);
+  box-shadow: 0 0 24px 18px var(--paper);
+  container-type: inline-size;
+}
+.neuronTotal {
+  display: block;
+  font:
+    400 min(17.5cqw, 96px)/1 'Archivo Black',
+    sans-serif;
+  letter-spacing: -0.08em;
+  margin: 14px 0;
+}
+.cortexCard .row {
+  font-size: 14px;
+  gap: 7px;
+}
+.cortexCard .row b {
+  border-left: 6px solid var(--accent);
+  padding-left: 9px;
+}
+.cortexCard .cortex {
+  width: 100%;
+  margin: 0 auto;
+  max-width: 430px;
+  background: var(--paper);
+  box-shadow: 0 0 23px 10px var(--paper);
+}
+.cortex svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--ink);
+  font: 500 10px var(--mono);
+}
+.neuronWeek {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 24px 0 14px;
+}
+.neuronWeek > div {
+  display: grid;
+  text-align: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-block: 1px solid var(--line);
+}
+.neuronWeek [data-active] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.neuronWeek [data-today='true'] {
+  box-shadow: inset 0 -4px var(--accent);
+}
+.neuronWeek strong {
+  font: 500 clamp(9px, 3cqw, 13px) var(--mono);
+}
+.neuronWeek .mono {
+  font-size: clamp(9px, 3cqw, 12px);
+}
+.passportStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 1px solid;
+  padding: 20px 0;
+}
+.passportStats a {
+  font-size: clamp(13px, 1.4vw, 17px);
+  line-height: 1.25;
+}
+.passportStats a + a {
+  border-left: 1px solid var(--line);
+  padding-left: 2vw;
+}
+.passportStats b {
+  display: block;
+  font: 700 clamp(22px, 3.2vw, 46px)/1.25 'Space Grotesk';
+  letter-spacing: -0.06em;
+  margin-bottom: 6px;
+}
+.passport .scoreRules {
+  margin-top: -6px;
+}
+.scoreRules ul {
+  list-style: disc;
+  padding-left: 19px;
+  margin-block: 16px;
+}
+.scoreRules li {
+  margin: 8px 0;
+}
+.passport summary {
+  font-size: 16px;
+}
+.passport details[open] summary {
+  margin-bottom: 12px;
+}
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(185px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.stamps details {
+  border: 1px dashed var(--muted);
+  padding: 12px;
+  text-align: center;
+}
+.stamps details:hover,
+.stamps details[open] {
+  background: var(--wash);
+  border-style: solid;
+}
+.stamps summary {
+  display: block;
+  list-style: none;
+}
+.stamps summary::-webkit-details-marker {
+  display: none;
+}
+.stamps summary strong {
+  display: block;
+  font: 700 19px 'Space Grotesk';
+  letter-spacing: -0.03em;
+}
+.stamps .engraving {
+  width: 90px;
+  height: 90px;
+  margin: 4px auto 10px;
+}
+.stamps .listItem {
+  font-size: 14px;
+  text-align: left;
+}
+.trail {
+  padding: 18px;
+  border-left: 4px solid var(--accent);
+  background: var(--wash);
+}
+.trail div {
+  margin: 6px 0;
+  font-weight: 600;
+}
+.parentStudy {
+  font-size: 14px;
+  width: fit-content;
+}
+.rabbitPanel {
+  padding: clamp(15px, 2vw, 28px);
+  border: 1px solid;
+  box-shadow: 4px 4px var(--ink);
+  font-size: 16px;
+  line-height: 1.45;
+  scroll-margin-top: 90px;
+}
+.rabbitPanel .between {
+  font-size: 14px;
+  gap: 10px;
+}
+.rabbitPanel .mono,
+.rabbitPath b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rabbitPanel h2 {
+  display: block;
+}
+.rabbitPanel .primary {
+  font-size: 15px;
+}
+.rabbitPath {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  font-size: 15px;
+  font-weight: 400;
+  background: var(--wash);
+  padding: 17px;
+  text-align: left;
+  justify-content: stretch;
+  border-left: 3px solid var(--accent);
+}
+.rabbitPath strong {
+  font: 700 21px/1.12 'Space Grotesk';
+  letter-spacing: -0.035em;
+}
+.rabbitPanel .rabbitPath:hover {
+  text-decoration: none;
+  background: var(--ink);
+  color: var(--paper);
+}
+.rabbitPath b {
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .cortexCard {
+    grid-template-columns: 100%;
+    gap: 20px;
+  }
+  .cortexCard .cortex {
+    max-width: 254px;
+  }
+  .passportStrip {
+    grid-template-columns: auto 1fr auto;
+    gap: 3px 10px;
+  }
+  .passportStrip strong {
+    grid-column: 2;
+    padding: 0;
+    border: 0;
+    font-size: 12px;
+  }
+  .passportStrip .mono {
+    font-size: 10px;
+    grid-area: 1/3/3/4;
+  }
+  .passportStrip > svg:last-child {
+    display: none;
+  }
+  .passportStrip > svg:first-child {
+    grid-row: span 2;
+  }
+  .stamps {
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stamps summary strong {
+    font-size: 16px;
+  }
+  .stamps small {
+    font-size: 11px;
+  }
+  .passportStats a:first-child {
+    padding-right: 8px;
+  }
+}

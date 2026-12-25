@@ -1,0 +1,754 @@
+/* Illustration and page motion */
+@keyframes slidePage {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drawOrbit {
+  from {
+    stroke-dashoffset: 1200;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes travelOrbit {
+  from {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8%,
+  100% {
+    opacity: 1;
+  }
+  to {
+    offset-distance: 25%;
+  }
+}
+@keyframes pulsePin {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  48% {
+    transform: scale(1.25);
+  }
+}
+@keyframes fallDot {
+  0% {
+    transform: translateY(-70px);
+  }
+  68%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes waveSlide {
+  to {
+    translate: 120px 0;
+  }
+}
+@keyframes tiltPlate {
+  from {
+    transform: rotate(-16deg) scale(0.86);
+    opacity: 0;
+  }
+}
+@keyframes revealStep {
+  from {
+    opacity: 0;
+    transform: translateX(9px);
+  }
+}
+@keyframes openSheet {
+  from {
+    translate: 0 35px;
+    opacity: 0;
+  }
+}
+.routeIn {
+  animation: slidePage 0.34s cubic-bezier(0.2, 0.65, 0.24, 1) both;
+}
+.orbit g[transform] path {
+  stroke-dasharray: 1200;
+  animation: drawOrbit 1.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.orbitPoint {
+  offset-path: path('M83 146 C-60 157 -60 292 300 292 C670 292 695 148 496 145');
+  offset-rotate: 0deg;
+  offset-distance: 25%;
+  animation: travelOrbit 1.5s ease-out both;
+}
+.figure .pin span {
+  animation: pulsePin 1.2s 0.7s 2;
+}
+.figure .pin:nth-of-type(even) span {
+  animation-delay: 0.95s;
+}
+.figure .pin:hover span {
+  animation: none;
+}
+.steps article:hover .engraving {
+  transform: rotate(7deg);
+}
+.askPanel .spiral {
+  transition: rotate 1.2s cubic-bezier(0.2, 0.65, 0.2, 1);
+}
+.askPanel:focus-within .spiral {
+  rotate: 16deg;
+}
+.engraving {
+  animation: tiltPlate 0.55s ease-out both;
+}
+.sketch-wave svg {
+  overflow: hidden;
+}
+.labShelf a:is(:hover, :focus-visible) .sketch-wave path {
+  animation: waveSlide 1.6s linear 2;
+}
+.labShelf a:is(:hover, :focus-visible) .sketch-free-fall circle:last-of-type {
+  animation: fallDot 1.25s cubic-bezier(0.33, 0, 0.67, 0.33) 2;
+}
+.labShelf a:is(:hover, :focus-visible) .sketch-geometry path:last-of-type,
+.labShelf a:is(:hover, :focus-visible) .sketch-curves path {
+  stroke-dasharray: 1200;
+  animation: drawOrbit 1s ease-out;
+}
+.deskLinks a {
+  transition:
+    color 0.2s,
+    background 0.2s,
+    padding 0.2s;
+}
+.deskLinks a:hover {
+  padding-left: 18px;
+}
+.drawer {
+  animation: revealStep 0.23s ease-out;
+}
+.primary {
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+.primary:active {
+  transform: translateY(2px);
+}
+/* Carbon gallery */
+.carbonFeature,
+.instrument {
+  --accent: #ff612c;
+  position: relative;
+  overflow: hidden;
+  background-color: #151619;
+  color: #f6f4ee;
+  background-image:
+    radial-gradient(#ffffff26 0.75px, transparent 1px),
+    radial-gradient(ellipse at center, #33363c, transparent 72%);
+  background-size:
+    18px 18px,
+    auto;
+}
+.carbonFeature {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 28px 3%;
+  margin-top: 18px;
+  isolation: isolate;
+}
+.carbonFeature:hover {
+  text-decoration: none;
+}
+.carbonFeature > div:first-child {
+  position: relative;
+  z-index: 1;
+  max-width: 60%;
+}
+.carbonFeature .mono,
+.plateTop,
+.camera,
+.atomReadout p,
+.dragHelp,
+.modelTabs,
+.stepHeading,
+.lessonRail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.carbonFeature .mono {
+  color: var(--accent);
+}
+.carbonFeature h3 {
+  font-size: clamp(26px, 2.65vw, 40px);
+  letter-spacing: -0.055em;
+  margin: 8px 0 5px;
+}
+.carbonFeature p {
+  font-size: 15px;
+  color: #deddd9;
+}
+.miniCarbon {
+  position: absolute;
+  width: 36%;
+  right: 9%;
+  height: 175%;
+  pointer-events: none;
+}
+.carbonFeature > svg {
+  color: var(--accent);
+  transition: translate 0.3s;
+}
+.carbonFeature:hover > svg {
+  translate: 3px -3px;
+}
+.carbonCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.carbonLab .row {
+  font-size: 14px;
+  font-weight: 550;
+  gap: 9px;
+}
+.exhibit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(320px, 1fr);
+  border: 1px solid var(--ink);
+}
+.instrument {
+  display: flex;
+  flex-direction: column;
+  min-height: 520px;
+}
+.instrument .carbonCanvas {
+  position: absolute;
+  inset: 0 0 60px;
+  height: calc(100% - 60px);
+  cursor: grab;
+  touch-action: none;
+}
+.instrument .carbonCanvas:active {
+  cursor: grabbing;
+}
+.instrument .carbonCanvas:focus-visible {
+  outline-offset: -4px;
+}
+.plateTop,
+.dragHelp {
+  pointer-events: none;
+  position: relative;
+  z-index: 1;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.plateTop {
+  justify-content: space-between;
+  padding: 22px;
+}
+.plateTop span:first-child {
+  color: var(--accent);
+}
+.dragHelp {
+  margin: auto auto 0;
+  padding: 14px 12px 18px;
+  color: #e4e3df;
+  text-shadow: 0 1px 5px #000;
+}
+.camera {
+  justify-content: space-between;
+  padding: 8px 20px;
+  min-height: 60px;
+  background: #121315;
+  border-top: 1px solid #ffffff33;
+}
+.camera button,
+.atomReadout button {
+  min-height: 42px;
+}
+.camera label {
+  flex: 1;
+  max-width: 240px;
+  gap: 16px;
+  justify-content: center;
+}
+.camera input {
+  width: 100%;
+}
+.camera span.mono {
+  min-width: 38px;
+  text-align: right;
+}
+.legend {
+  padding: clamp(22px, 2.15vw, 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.legend h2 {
+  gap: 0;
+  font-size: clamp(32px, 3vw, 46px);
+  letter-spacing: -0.06em;
+  margin-top: -10px;
+}
+.legend > .mono {
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.legend > .mono::before {
+  content: '';
+  background: var(--accent);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.legend p {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.legend .experimentCue {
+  font: italic 25px/1.12 'Instrument Serif';
+  margin-bottom: auto;
+}
+.legend a {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+  justify-content: space-between;
+}
+.atomReadout {
+  border-block: 1px solid var(--line);
+  padding: 6px 0 18px;
+}
+.atomReadout button {
+  width: 38px;
+}
+.atomReadout button:hover {
+  color: var(--accent);
+}
+.atomReadout p {
+  font-size: 14px;
+  font-weight: 550;
+  justify-content: center;
+}
+.atomReadout p span {
+  background: #ff612c;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.atomReadout small {
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+}
+.modelTabs {
+  gap: 0;
+  border: 1px solid var(--ink);
+}
+.modelTabs button {
+  flex: 1 1 auto;
+  min-height: 42px;
+  padding: 8px 15px;
+  font-size: 14px;
+  letter-spacing: -0.015em;
+}
+.legend .modelTabs button {
+  font-size: 13px;
+  padding: 8px 6px;
+}
+.modelTabs button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* Lesson reading */
+.deskMain .studyReader {
+  gap: 20px;
+  padding-top: 16px;
+}
+.studyToolbar {
+  border-bottom: 0;
+  padding-bottom: 0;
+  gap: 8px;
+}
+.studyToolbar button {
+  min-height: 38px;
+  gap: 7px;
+}
+.lessonRail {
+  gap: 4px;
+  margin-top: -22px;
+  overflow-x: auto;
+}
+.lessonRail button {
+  position: relative;
+  flex: 1;
+  min-width: 24px;
+  height: 30px;
+}
+.lessonRail button::before {
+  content: '';
+  width: 100%;
+  height: 4px;
+  background: var(--line);
+  transition:
+    height 0.2s,
+    background 0.2s;
+}
+.lessonRail button[data-past='true']::before {
+  background: var(--ink);
+}
+.lessonRail button[aria-current]::before,
+.lessonRail button:hover::before {
+  height: 7px;
+  background: var(--accent);
+}
+.lessonRail button[data-saved='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.lessonRail button:focus-visible {
+  outline-offset: -3px;
+}
+.studyReader .reading {
+  animation: revealStep 0.31s ease-out;
+}
+.stepHeading {
+  justify-content: space-between;
+  gap: 16px;
+}
+.stepHeading button {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+.stepHeading button:hover,
+.stepHeading button[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+.studyReader .reading > article:first-of-type {
+  padding: 8px 0 12px;
+}
+.lessonFoot {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.studyReader .actionsPanel .actions button {
+  font-size: 13px;
+  padding: 8px 12px;
+  background: var(--wash);
+}
+.studyReader .actionsPanel .actions button:hover {
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+}
+.studyReader .actionsPanel .actions {
+  gap: 6px;
+}
+.focused .stepHeading {
+  margin-top: -1vh;
+}
+.focused .lessonRail,
+.focused .studyToolbar {
+  width: min(100%, var(--measure));
+  margin-inline: auto;
+}
+.phoneDock {
+  display: none;
+}
+@media (max-width: 1050px) {
+  .appFrame:not(:has(.focused)) .phoneDock {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    z-index: 25;
+    bottom: 0;
+    inset-inline: 0;
+    gap: 0;
+    background: var(--paper);
+    border-top: 1px solid var(--ink);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .phoneDock a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 64px;
+    font-size: 11px;
+    letter-spacing: -0.015em;
+    font-weight: 560;
+    position: relative;
+  }
+  .phoneDock a[aria-current]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 44px;
+    height: 3px;
+    background: var(--accent);
+  }
+  .phoneDock a[aria-current] svg {
+    stroke-width: 2.6;
+  }
+  .phoneDock a[aria-current] {
+    font-weight: 740;
+    background: var(--wash);
+  }
+  .phoneDock a:active {
+    background: var(--accent);
+    color: var(--button);
+  }
+  .appFrame:not(:has(.focused)) .deskMain {
+    padding-bottom: calc(62px + env(safe-area-inset-bottom));
+  }
+  html:has(.phoneDock) {
+    scroll-padding-bottom: 80px;
+  }
+}
+@media (max-width: 850px) {
+  .exhibit {
+    grid-template-columns: 1fr;
+  }
+  .instrument {
+    min-height: clamp(410px, 68vw, 520px);
+  }
+  .carbonLab .modelTabs {
+    width: 100%;
+  }
+  .carbonLab .modelTabs button {
+    padding-inline: 6px;
+  }
+  .carbonLab.page {
+    gap: 20px;
+  }
+  .legend {
+    gap: 15px;
+  }
+  .legend .modelTabs button {
+    font-size: 14px;
+  }
+  .legend .experimentCue {
+    font-size: 26px;
+  }
+  .carbonFeature p {
+    max-width: 34ch;
+  }
+}
+@media (max-width: 640px) {
+  .drawer {
+    animation: openSheet 0.26s ease-out;
+  }
+  .drawer:has(.deskLinks) {
+    top: auto;
+    max-height: 90dvh;
+    border: 0;
+    border-top: 1px solid;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  .drawer .deskLinks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 0;
+  }
+  .drawer .deskLinks .groupName {
+    display: none;
+  }
+  .drawer .deskLinks a {
+    padding: 15px 9px;
+    gap: 9px;
+    font-size: 14px;
+    background: var(--wash);
+  }
+  .drawer .deskLinks a[aria-current] {
+    background: var(--ink);
+  }
+  .drawer .deskLinks div:last-of-type {
+    padding: 0;
+  }
+  .drawer .deskLinks .goHome {
+    color: var(--ink);
+  }
+  .carbonFeature {
+    padding: 20px 14px;
+    gap: 5px;
+  }
+  .miniCarbon {
+    right: -4%;
+    width: 48%;
+  }
+  .carbonFeature > svg {
+    position: absolute;
+    right: 9px;
+    top: 9px;
+    width: 18px;
+    height: 18px;
+  }
+  .carbonFeature h3 {
+    font-size: clamp(21px, 6vw, 30px);
+  }
+  .carbonFeature p {
+    font-size: 13px;
+  }
+  .plateTop {
+    padding: 16px;
+  }
+  .camera {
+    padding-inline: 12px;
+  }
+  .camera button {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .camera label {
+    gap: 7px;
+  }
+  .instrument {
+    min-height: clamp(365px, 104vw, 460px);
+  }
+  .dragHelp,
+  .plateTop {
+    font-size: 10px;
+  }
+  .deskMain .studyReader {
+    padding-top: 9px;
+    gap: 15px;
+  }
+  .lessonRail {
+    margin-top: -15px;
+  }
+  .studyToolbar button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .studyToolbar svg {
+    width: 14px;
+  }
+  .stepHeading button {
+    width: 40px;
+    height: 40px;
+  }
+  .lessonFoot {
+    gap: 9px;
+  }
+  .lessonFoot .primary {
+    padding-inline: 12px;
+  }
+  .legend {
+    padding: 20px 17px;
+  }
+  .modelTabs button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 375px) {
+  .camera span.mono {
+    display: none;
+  }
+  .studyToolbar svg {
+    display: none;
+  }
+  .drawer .deskLinks a {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .modelTabs button {
+    font-size: 12px;
+  }
+  .lessonFoot .primary {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+[data-motion='off'] *::before,
+[data-motion='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@supports not (offset-path: path('M0 0L1 1')) {
+  .orbitPoint {
+    transform: translate(99px, 272px);
+  }
+}
+@media (hover: none) {
+  .sketch-wave path {
+    animation: waveSlide 2.25s linear 2;
+  }
+  .sketch-free-fall circle:last-of-type {
+    animation: fallDot 1.8s cubic-bezier(0.33, 0, 0.67, 0.33) 2;
+  }
+}
+.instrument .carbonCanvas {
+  inset: 27px 0 100px;
+  height: calc(100% - 127px);
+}
+.instrument .camera {
+  z-index: 1;
+}
+.instrument .plateTop {
+  padding: 18px 20px;
+}
+.instrument .dragHelp {
+  padding: 11px 0 14px;
+}
+.exhibit {
+  animation: slidePage 0.32s ease-out;
+}
+.exhibit .legend {
+  animation: revealStep 0.32s ease-out;
+}
+.atomReadout output {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .instrument .plateTop {
+    padding: 14px;
+  }
+  .instrument .carbonCanvas {
+    inset: 20px 0 96px;
+    height: calc(100% - 116px);
+  }
+  .camera button {
+    min-height: 44px;
+  }
+  .carbonFeature > svg {
+    color: transparent;
+  }
+  .carbonFeature > div:first-child {
+    max-width: 54%;
+  }
+  .deskMain .studyReader:has(.figureStage) .figureStage .between {
+    gap: 8px;
+  }
+}
+@media (max-width: 375px) {
+  .studyToolbar button {
+    font-size: 12px;
+  }
+}

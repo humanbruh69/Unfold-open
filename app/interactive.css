@@ -1,0 +1,802 @@
+@keyframes enterPrint {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 72;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes unfoldLine {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.13em;
+  }
+  to {
+    clip-path: inset(0 -30% -20% -3%);
+    translate: 0 0;
+  }
+}
+.routeIn,
+.drawer,
+.palette,
+.reading,
+.stageDetail {
+  animation: enterPrint 0.27s ease-out;
+}
+.hero h1 > span {
+  display: block;
+  animation: unfoldLine 0.45s cubic-bezier(0.2, 0.6, 0.25, 1) backwards;
+}
+.hero h1 > span:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.hero h1 > span:nth-child(3) {
+  animation-delay: 0.14s;
+}
+.pin {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  color: var(--accent);
+  border-radius: 50%;
+}
+.pin span,
+.pin::after {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  transition: transform 0.18s;
+}
+.pin span {
+  background: var(--accent);
+  width: 11px;
+  height: 11px;
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 3px var(--ink);
+}
+.pin::after {
+  content: '';
+  border: 1px solid var(--paper);
+  width: 24px;
+  height: 24px;
+  box-shadow: 0 0 0 1px #1118;
+}
+.pin:is(:hover, :focus-visible, [aria-pressed='true'])::after {
+  transform: scale(1.5);
+  border: 2px solid var(--accent);
+}
+.pin:is(:hover, :focus-visible, [aria-pressed='true']) span {
+  transform: scale(1.3);
+}
+.exploreBrain {
+  position: absolute;
+  right: 7%;
+  bottom: 3%;
+  height: 30px;
+  gap: 6px;
+  background: var(--paper);
+  border-bottom: 1px solid;
+}
+.exploreBrain:hover {
+  border-color: var(--accent);
+}
+.brainMap {
+  position: relative;
+  margin: 8px 0 18px;
+}
+.brainMap img {
+  width: 100%;
+  mix-blend-mode: multiply;
+}
+[data-theme='Terminal'] .brainMap img,
+[data-theme='Void'] .brainMap img,
+[data-theme='Monolith'] .brainMap img,
+[data-theme='Blueprint'] .brainMap img {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+.regionPlate h2 {
+  font-size: clamp(30px, 4vw, 46px);
+}
+.regionPlate > .row {
+  gap: 16px;
+}
+.engraving {
+  width: 86px;
+  aspect-ratio: 100/94;
+  transition: transform 0.3s;
+}
+.seeds > div {
+  column-gap: 2.2vw;
+}
+.seeds button {
+  align-items: center;
+  gap: 14px;
+  padding: 24px 0;
+  font-size: clamp(16px, 1.32vw, 20px);
+  line-height: 1.27;
+}
+.seeds button > span {
+  flex: 1;
+}
+.seeds button svg {
+  margin: 0;
+}
+.seeds button .engraving {
+  width: clamp(58px, 6vw, 88px);
+  color: var(--ink);
+}
+.seeds button:hover .engraving {
+  transform: rotate(-5deg) scale(1.08);
+}
+.seeds button > svg:last-child {
+  align-self: flex-start;
+}
+.seeds button:hover > svg:last-child {
+  color: var(--accent);
+}
+.discoveryItem > div:first-of-type {
+  flex: 1;
+  min-width: min(170px, 100%);
+}
+.editionTitle .engraving {
+  width: clamp(64px, 8vw, 132px);
+}
+.searchCommand {
+  gap: 7px;
+  height: 36px;
+}
+.searchCommand kbd {
+  font: 12px var(--mono);
+  border: 1px solid var(--line);
+  padding: 2px 5px;
+}
+.palette {
+  position: fixed;
+  inset: 14vh auto auto 50%;
+  translate: -50% 0;
+  width: min(94vw, 610px);
+  z-index: 105;
+  background: var(--paper);
+  border: 1px solid;
+  box-shadow: 5px 5px var(--ink);
+}
+.paletteInput,
+.paletteFoot,
+.palette [role='option'] {
+  padding: 15px 20px;
+}
+.paletteInput {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid;
+}
+.paletteInput input:not([type]) {
+  flex: 1;
+  border: none;
+  font-size: 17px;
+  padding: 4px;
+  outline: none;
+}
+.palette [role='listbox'] {
+  max-height: 52dvh;
+  overflow: auto;
+  padding: 7px;
+}
+.palette [role='option'] {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+.palette [role='option'] span {
+  flex: none;
+  width: 100px;
+  font-size: 11px;
+}
+.palette [role='option'] strong {
+  flex: 1;
+}
+.palette [role='option'][aria-selected='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.paletteFoot {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+}
+.studyReader {
+  padding-top: 26px;
+}
+.studyToolbar {
+  padding-bottom: 16px;
+  border-bottom: 1px solid;
+}
+.studyToolbar button {
+  border: 0;
+  padding: 6px 0;
+  background: none;
+  color: var(--ink);
+}
+.studyToolbar button:hover {
+  text-decoration: underline;
+}
+.studyReader .reader > aside {
+  border: 0;
+  padding-top: 0;
+}
+.subjectTitle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.subjectTitle .engraving {
+  width: 54px;
+}
+.reading .stepLabel {
+  font-size: 11px;
+  border-left: 5px solid var(--accent);
+  padding-left: 9px;
+}
+.studyReader .reading > h2 {
+  font-size: clamp(34px, 3.7vw, 58px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.standfirst {
+  font:
+    italic 400 1.5em/1.21 'Instrument Serif',
+    serif;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+.studyReader progress {
+  appearance: none;
+  height: 5px;
+  border: none;
+  background: var(--line);
+}
+.studyReader progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.studyReader progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.counterfactual {
+  border-block: 1px solid;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  flex-wrap: wrap;
+}
+.counterfactual label {
+  font:
+    italic 28px 'Instrument Serif',
+    serif;
+}
+.counterfactual input[type='text'] {
+  flex: 1;
+  border: none;
+  font-size: 15px;
+  padding: 8px;
+  min-width: 140px;
+}
+.counterfactual button {
+  font-size: 14px;
+  padding: 10px 14px;
+}
+.actionsPanel summary {
+  color: var(--muted);
+}
+.actionsPanel .actions {
+  border: 0;
+  padding: 12px 0;
+  gap: 12px 18px;
+}
+body:has(.focused) :is(header, footer.wrap) {
+  display: none;
+}
+.focused .reading {
+  padding-block: 3vh;
+  line-height: 1.8;
+}
+.focused .counterfactual {
+  display: none;
+}
+.focused:has(.actionsPanel[open]) .counterfactual {
+  display: flex;
+}
+.figureStage,
+.curveTool {
+  border: 1px solid;
+  container-type: inline-size;
+}
+.figureStage > svg,
+.plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  font: 500 16px var(--mono);
+  overflow: hidden;
+  user-select: none;
+}
+.figureStage > svg {
+  background: radial-gradient(var(--line) 0.7px, transparent 1px) center/14px 14px;
+}
+.figureStage > svg g {
+  cursor: grab;
+  touch-action: none;
+}
+.figureStage > svg g:active {
+  cursor: grabbing;
+}
+.figureStage .between {
+  border-top: 1px solid var(--line);
+  padding: 10px 14px;
+}
+.activeEdge {
+  stroke-dasharray: 12 6;
+  animation: draw 1.6s linear 2;
+}
+.sequenceNav {
+  gap: 9px;
+}
+.sequenceNav button {
+  padding: 7px;
+}
+.stageDetail {
+  padding: 8px 18px;
+  border-left: 3px solid var(--accent);
+}
+.stageDetail strong {
+  font: 700 1.26em/1.15 'Space Grotesk';
+}
+.plot {
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.plot text {
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke-width: 5;
+  stroke: var(--paper);
+}
+.curveTool {
+  font-size: 16px;
+}
+.page > .curveTool {
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: auto;
+}
+.curveHead,
+.curveData,
+.controls,
+.curveLead,
+.curveAsk {
+  padding: 16px 20px;
+}
+.curveHead {
+  background: var(--ink);
+  color: var(--paper);
+  gap: 10px;
+}
+.curveHead strong {
+  font: 500 17px var(--mono);
+}
+.curveData {
+  border-block: 1px solid;
+  background: var(--wash);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+}
+.controls,
+.curveLead {
+  display: grid;
+  gap: 14px;
+}
+.curveLead {
+  border-bottom: 1px solid var(--line);
+}
+.curveLead code {
+  font: 13px/1.65 var(--mono);
+}
+.controls input {
+  width: 100%;
+}
+.parameter {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 20px 130px 1fr 45px;
+  font-size: 14px;
+}
+.parameter b {
+  font:
+    italic 24px 'Instrument Serif',
+    serif;
+}
+.parameter output {
+  text-align: right;
+  font: 14px var(--mono);
+}
+.curveAsk {
+  border-top: 1px solid;
+}
+.curveAsk .stack {
+  margin-block: 16px;
+}
+.curveAsk .stack > div {
+  font-size: 12px;
+}
+.curveAsk summary {
+  font-weight: 600;
+}
+.atlasTools {
+  border-top: 1px solid;
+  padding-top: 14px;
+}
+.atlasTools strong {
+  flex: 1;
+}
+.atlasTools select {
+  font-size: 14px;
+  max-width: 220px;
+}
+.pathTrail {
+  counter-reset: item;
+}
+.pathTrail li {
+  border-bottom: 2px solid var(--accent);
+}
+.nodeInfo {
+  border-left: 3px solid var(--accent);
+  padding-inline: 16px;
+}
+.graph .react-flow__node-default {
+  padding: 13px;
+  width: 180px;
+  line-height: 1.2;
+}
+.graph .react-flow__node-default strong {
+  margin: 8px 0;
+  font: 700 19px/1.16 'Space Grotesk';
+  letter-spacing: -0.03em;
+}
+.graph .react-flow__node .mono {
+  font-size: 10px;
+}
+.graph .react-flow__node.selectedNode {
+  box-shadow: 4px 4px var(--accent);
+  border: 2px solid;
+}
+.graph .react-flow__node.futureNode {
+  border-style: dashed;
+}
+.graph .react-flow__node progress {
+  height: 4px;
+}
+.atlasEmpty {
+  display: flex;
+  gap: 30px;
+  align-items: center;
+  min-height: 280px;
+}
+.atlasEmpty > .engraving {
+  width: 25%;
+}
+@container (min-width:800px) {
+  .curveTool > .controls {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 38px;
+  }
+  .curveTool > .controls > label:first-child,
+  .curveTool > .controls > .row {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width:440px) {
+  .curveHead,
+  .curveData,
+  .controls,
+  .curveLead,
+  .curveAsk {
+    padding: 12px;
+  }
+  .parameter {
+    grid-template-columns: 15px 84px 1fr 34px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .parameter output {
+    font-size: 12px;
+  }
+  .figureStage > svg,
+  .plot {
+    font-size: 20px;
+  }
+}
+@media (max-width: 1180px) {
+  .rightNav {
+    gap: 11px;
+  }
+  .searchCommand kbd {
+    display: none;
+  }
+  nav {
+    gap: 22px;
+  }
+}
+@media (max-width: 1000px) {
+  .seeds > div {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .seeds button {
+    font-size: 16px;
+  }
+  .figure .pin {
+    width: 29px;
+    height: 29px;
+  }
+  .pin span {
+    width: 8px;
+    height: 8px;
+  }
+  .pin::after {
+    width: 18px;
+    height: 18px;
+  }
+  .exploreBrain {
+    bottom: 0%;
+    font-size: 10px;
+    height: 21px;
+  }
+  .graph .react-flow__minimap {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .hero h1 span {
+    font-size: inherit;
+  }
+  .seeds > div {
+    grid-template-columns: 1fr;
+  }
+  .seeds button {
+    padding: 18px 0;
+    font-size: 18px;
+  }
+  .seeds button .engraving {
+    width: 68px;
+  }
+  .studyToolbar {
+    gap: 8px;
+  }
+  .studyToolbar button {
+    font-size: 12px;
+  }
+  .studyReader {
+    padding-top: 14px;
+  }
+  .studyReader .response {
+    padding: 14px;
+  }
+  .counterfactual label {
+    width: 100%;
+  }
+  .counterfactual input[type='text'] {
+    padding-left: 0;
+    min-width: 100px;
+  }
+  .counterfactual button {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .atlasEmpty {
+    flex-direction: column;
+    align-items: start;
+  }
+  .palette [role='option'] {
+    padding: 11px;
+  }
+  .palette [role='option'] span {
+    width: 78px;
+  }
+  .paletteFoot {
+    font-size: 10px;
+  }
+  .regionPlate h2 {
+    font-size: 32px;
+  }
+  .paletteInput {
+    padding: 12px;
+  }
+  .figure .pin {
+    width: 32px;
+    height: 32px;
+  }
+  .exploreBrain {
+    bottom: 1%;
+    right: 8%;
+  }
+}
+@media (max-width: 400px) {
+  .rightNav {
+    gap: 7px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  header .wrap {
+    gap: 7px;
+  }
+  .badge {
+    padding-inline: 4px;
+  }
+  .badge:has(.online) {
+    max-width: 86px;
+    font-size: 9px;
+  }
+  .figure figcaption.mono {
+    font-size: 8px;
+  }
+}
+.outline:not(:focus-visible) {
+  outline: none;
+}
+.movingRing {
+  transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
+  pointer-events: none;
+}
+.coefficients [role='slider'] {
+  color: var(--paper);
+  border-bottom: 2px solid var(--accent);
+  display: inline-block;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  padding: 4px 3px;
+}
+.coefficients [role='slider']:hover {
+  background: var(--accent);
+  color: var(--button);
+}
+@media (min-width: 980px) {
+  .page > .curveTool {
+    display: grid;
+    grid-template-columns: 1fr minmax(335px, 34%);
+    container-type: normal;
+    max-width: none;
+  }
+  .page > .curveTool .curveHead,
+  .page > .curveTool .curveAsk {
+    grid-column: 1/-1;
+  }
+  .page > .curveTool > .controls {
+    grid-column: 2;
+    grid-row: 2/4;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-left: 1px solid;
+    gap: 18px;
+  }
+  .page > .curveTool > .controls .parameter {
+    grid-template-columns: 16px 110px 1fr 32px;
+  }
+  .page > .curveTool > .plot {
+    align-self: center;
+  }
+  .page > .curveTool > .curveData {
+    border-bottom: none;
+  }
+}
+.quickLab {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+@media (max-width: 400px) {
+  .quickLab,
+  .seeds h2.mono {
+    font-size: 11px;
+  }
+  .quickLab {
+    gap: 3px;
+  }
+}
+
+.mathDisplay,
+.mathInline {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.mathDisplay {
+  display: block;
+}
+.mathInline {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 0.08em 0.06em;
+}
+.mathInline .katex {
+  font-size: 1.06em;
+}
+.lessonDrawing {
+  display: block;
+  width: 100%;
+  max-width: 530px;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(var(--line) 0.8px, transparent 1px) 50% 50% / 18px 18px,
+    var(--paper);
+}
+.lessonDrawing text {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font: 500 16px var(--mono);
+}
+.lessonGrid {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: max(15px, 0.88em);
+  font-variant-numeric: tabular-nums;
+}
+.lessonGrid table {
+  border-spacing: 0;
+  border-collapse: separate;
+  width: 100%;
+  text-align: left;
+}
+.lessonGrid :is(th, td) {
+  min-width: 6em;
+  padding: 0.68em 0.88em;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  overflow-wrap: break-word;
+}
+.lessonGrid tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.lessonGrid th:first-child {
+  position: sticky;
+  left: 0;
+  border-right: 1px solid var(--line);
+  background: var(--paper);
+  max-width: 8em;
+}
+.lessonGrid thead th,
+.lessonGrid thead th:first-child {
+  background: var(--ink);
+  color: var(--paper);
+}
+.lessonGrid thead th:first-child {
+  box-shadow: inset 4px 0 var(--accent);
+}
+.lessonGrid tbody tr:nth-child(even) td {
+  background: var(--wash);
+}

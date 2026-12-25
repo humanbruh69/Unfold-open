@@ -1,0 +1,336 @@
+.studio.page {
+  max-width: 1080px;
+  margin: auto;
+  gap: 24px;
+}
+.studio:has(.studioHead) {
+  max-width: 880px;
+}
+.studioHead .outline,
+.studioBar .outline {
+  align-items: center;
+  min-height: 42px;
+}
+.studioHead .outline:hover,
+.launchStudio:hover {
+  text-decoration: none;
+}
+.studioHead + p,
+.labTitle p {
+  max-width: 64ch;
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+.studioComposer form {
+  background: var(--paper);
+  border: 1px solid;
+  box-shadow: 4px 4px var(--ink);
+  padding: clamp(17px, 2.2vw, 32px);
+}
+.studioComposer label[for='idea'] {
+  font: 700 clamp(21px, 2vw, 29px)/1.12 'Space Grotesk';
+  letter-spacing: -0.04em;
+}
+.studioComposer textarea {
+  display: block;
+  margin: 16px 0;
+  background: var(--wash);
+  padding: 15px;
+  font-size: 17px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.studioChoices,
+.studioModel,
+.ownLab,
+.launchStudio,
+.scrub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.studioChoices .modelTabs {
+  width: auto;
+}
+.studioChoices .primary {
+  align-items: center;
+  min-height: 46px;
+}
+.studioChoices button:disabled {
+  cursor: default;
+}
+.studioComposer > small,
+.studioModel,
+.studioComposer > p {
+  display: flex;
+  margin-top: 16px;
+}
+.studioModel label {
+  font-size: 13px;
+}
+.studioModel select {
+  font-size: 13px;
+  border: 0;
+  padding: 6px 2px;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.studioModel small {
+  text-align: right;
+}
+.launchStudio {
+  padding: 22px 18px;
+  border: 1px solid;
+  background: var(--wash);
+  font: 700 19px 'Space Grotesk';
+  letter-spacing: -0.035em;
+}
+.launchStudio span {
+  flex: 1;
+}
+.launchStudio svg:first-child {
+  color: var(--accent);
+}
+.launchStudio:hover {
+  box-shadow: 3px 3px var(--ink);
+}
+.lessonToLab {
+  background: var(--wash);
+  font-size: 13px;
+  padding: 8px 12px;
+  font-weight: 550;
+}
+.ownLabs h2 {
+  margin-bottom: 16px;
+}
+.ownLab {
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+}
+.ownLab a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 3px 12px;
+  flex: 1;
+  padding: 13px 0;
+}
+.ownLab a span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.ownLab a strong {
+  font: 700 21px/1.18 'Space Grotesk';
+  letter-spacing: -0.035em;
+  grid-column: 1;
+}
+.ownLab a svg {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.ownLab button {
+  width: 42px;
+  height: 42px;
+  color: var(--muted);
+}
+.ownLab button:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+.studioBar {
+  font-size: 14px;
+  align-items: start;
+}
+.studioBar details {
+  flex: 1;
+  min-width: min(100%, 160px);
+}
+.studioBar ul {
+  font: 13px/1.65 var(--mono);
+  margin: 10px 0;
+}
+.studioBar > small {
+  padding-top: 6px;
+}
+.labTitle h1 {
+  margin: 12px 0 16px;
+}
+.deskMain .labTitle h1 {
+  font-size: clamp(32px, 3.7vw, 56px);
+  line-height: 1.02;
+}
+.labBench {
+  display: grid;
+  grid-template-columns: minmax(0, 2.25fr) minmax(254px, 1fr);
+  border: 1px solid;
+}
+.labViewport {
+  display: flex;
+  flex-direction: column;
+}
+.labViewport > .between {
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.labViewport button {
+  height: 36px;
+}
+.labDrawing {
+  display: block;
+  width: 100%;
+  flex: 1;
+  aspect-ratio: 5/3;
+  background: radial-gradient(var(--line) 0.7px, transparent 1px) center / 16px 16px;
+  max-height: 540px;
+  user-select: none;
+}
+.labDrawing[tabindex] {
+  touch-action: none;
+  cursor: grab;
+}
+.labDrawing:active {
+  cursor: grabbing;
+}
+.scrub {
+  border-top: 1px solid var(--line);
+  padding: 6px 16px;
+}
+.scrub button {
+  width: 34px;
+}
+.scrub input {
+  flex: 1;
+}
+.scrub span {
+  min-width: 60px;
+  text-align: right;
+}
+.liveValues {
+  display: flex;
+  gap: 12px;
+  padding: 18px;
+  background: var(--wash);
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.liveValues > div {
+  flex: 1;
+  min-width: 100px;
+  display: grid;
+  gap: 4px;
+}
+.liveValues strong {
+  font: 500 17px var(--mono);
+  letter-spacing: -0.05em;
+}
+.labKnobs {
+  border-left: 1px solid;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 20px;
+}
+.labKnobs label {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.labKnobs .between {
+  gap: 6px;
+}
+.labKnobs .between span {
+  font: 13px var(--mono);
+}
+.labKnobs input {
+  width: 100%;
+  min-height: 26px;
+}
+.labKnobs p {
+  border-top: 1px solid var(--line);
+  margin-top: auto;
+  padding-top: 16px;
+  font: italic 25px/1.15 'Instrument Serif';
+}
+@media (max-width: 830px) {
+  .labBench {
+    grid-template-columns: 1fr;
+  }
+  .labKnobs {
+    border-left: none;
+    border-top: 1px solid;
+  }
+  .labDrawing {
+    flex: none;
+  }
+  .studio.page {
+    gap: 20px;
+  }
+}
+@media (max-width: 580px) {
+  .studioChoices {
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .studioChoices .primary,
+  .studioChoices .modelTabs {
+    width: 100%;
+  }
+  .studioChoices .modelTabs button {
+    padding: 8px 12px;
+  }
+  .studioModel {
+    align-items: start;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .studioModel label {
+    max-width: 95%;
+  }
+  .studioComposer textarea {
+    font-size: 16px;
+    min-height: 122px;
+    padding: 12px;
+  }
+  .studioHead .outline {
+    font-size: 13px;
+    padding: 9px;
+    gap: 6px;
+  }
+  .studio .studioHead h1 {
+    font-size: 42px;
+  }
+  .studioHead + p {
+    font-size: 16px;
+  }
+  .studio .studioHead {
+    gap: 8px;
+  }
+  .liveValues {
+    padding: 14px;
+  }
+  .labKnobs {
+    padding: 16px;
+  }
+  .labDrawing text {
+    font-size: 28px;
+  }
+  .studioBar {
+    gap: 10px;
+  }
+}
+
+.customize {
+  font-size: 14px;
+  gap: 7px;
+  font-weight: 550;
+}
+.studioBar > details[open] {
+  width: 100%;
+  flex-basis: 100%;
+}
+.labViewport {
+  overflow: hidden;
+}

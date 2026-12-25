@@ -1,0 +1,8 @@
+node_modules/
+.next/
+test-results/
+*.tsbuildinfo
+scratch/
+generated_images/
+next-env.d.ts
+UNFOLD-source.zip
