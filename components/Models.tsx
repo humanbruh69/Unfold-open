@@ -25,6 +25,7 @@ import {
   thinking,
   type Mode,
 } from '@/lib/ai/models'
+import { depths, depthPlans, type Depth } from '@/lib/depth'
 import { modes } from '@/lib/ai/skills'
 import { useJob } from './Job'
 export function Badge() {
@@ -493,10 +494,10 @@ const styles: Record<string, string> = {
   Exam: 'Practice questions',
 }
 export function Modes({
-  showDuration = true,
+  showDepth = true,
   advanced = false,
 }: {
-  showDuration?: boolean
+  showDepth?: boolean
   advanced?: boolean
 }) {
   const { p } = useApp()
@@ -521,17 +522,17 @@ export function Modes({
             ))}
           </select>
         </label>
-        {showDuration && (
+        {showDepth && (
           <label className="pick">
-            Length
+            Lesson depth
             <select
-              aria-label="Session duration"
-              value={p.minutes}
-              onChange={(e) => pref({ minutes: +e.target.value })}
+              aria-label="Lesson depth"
+              value={p.depth}
+              onChange={(e) => pref({ depth: e.target.value as Depth })}
             >
-              {[5, 10, 15, 30, 45, 60].map((n) => (
+              {depths.map((n) => (
                 <option key={n} value={n}>
-                  {n} min
+                  {n}
                 </option>
               ))}
             </select>
@@ -543,6 +544,7 @@ export function Modes({
           ? 'Start with the basic facts, then build the explanation one step at a time.'
           : l.description + ' ' + l.progression}
       </small>
+      {showDepth && <small>{depthPlans[p.depth].focus}</small>}
       {advanced && <ThinkingPicker />}
     </div>
   )

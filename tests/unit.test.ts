@@ -132,7 +132,7 @@ it('spaces independent cards', () => {
   expect(grade(c, true, 1, 3, [1], 0).streak).toBe(0)
 })
 it('deduplicates discovery', () => {
-  const item = { title: 'Idea?', subject: 'a', difficulty: 'a', minutes: 2 }
+  const item = { title: 'Idea?', subject: 'a', difficulty: 'a', depth: 'Quick' as const }
   expect(dedupe([item, item], [])).toHaveLength(1)
   expect(dedupe([item], ['idea'])).toHaveLength(0)
 })
@@ -482,4 +482,18 @@ describe('Adaptive cross-questioning', () => {
     expect(lastRound.safeParse({ ...feedback, next }).success).toBe(false)
     expect(lastRound.safeParse({ ...feedback, takeaway: 'Try an example.' }).success).toBe(true)
   })
+})
+
+import { savedDepth } from '../lib/depth'
+it('maps legacy time preferences and gives an explicit depth priority', () => {
+  expect([5, 10, 15, 30, 45, 60].map((minutes) => savedDepth({ minutes }))).toEqual([
+    'Quick',
+    'Standard',
+    'In-depth',
+    'In-depth',
+    'Comprehensive',
+    'Comprehensive',
+  ])
+  expect(savedDepth({ depth: 'Quick', minutes: 60 })).toBe('Quick')
+  expect(savedDepth({})).toBeUndefined()
 })

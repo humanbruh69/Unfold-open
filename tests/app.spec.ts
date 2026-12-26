@@ -112,7 +112,7 @@ async function setup(page: Page, fromHome = false) {
                       ? {
                           items: Array.from({ length: 6 }, (_, i) => ({
                             title: 'Curiosity ' + i,
-                            minutes: 5,
+                            depth: 'Quick',
                             subject: 'Physics',
                             difficulty: 'Easy',
                           })),
@@ -642,11 +642,11 @@ test('Discover filters have clear resets and cards keep their lesson settings', 
   await page.getByRole('switch', { name: 'Dynamic discovery' }).click()
   await page.getByText('Filters', { exact: true }).click()
   await expect(page.getByLabel('Session duration')).toHaveCount(0)
-  const duration = page.getByLabel('Duration', { exact: true })
+  const depth = page.getByLabel('Lesson depth', { exact: true })
   const difficulty = page.getByLabel('Difficulty', { exact: true })
-  await expect(duration.locator('option:checked')).toHaveText('Any duration')
+  await expect(depth.locator('option:checked')).toHaveText('Any depth')
   await expect(difficulty.locator('option:checked')).toHaveText('Any difficulty')
-  await duration.selectOption('5 min')
+  await depth.selectOption('Quick')
   await difficulty.selectOption('Beginner')
   const request = () =>
     page
@@ -654,14 +654,14 @@ test('Discover filters have clear resets and cards keep their lesson settings', 
       .then((r) => r.postDataJSON().contents[0].parts[0].text)
   const batch = request()
   await page.getByText('Generate questions', { exact: false }).click()
-  expect(await batch).toContain('"duration":"5 min"')
+  expect(await batch).toContain('"depth":"Quick"')
   await expect(page.getByText('Curiosity 5')).toBeVisible()
-  await duration.selectOption('')
+  await depth.selectOption('')
   await difficulty.selectOption('')
   const lesson = request()
   await page.locator('.discoveryItem').first().getByText('Generate lesson →').click()
   expect(await lesson).toContain(
-    '5-minute interactive lesson on "Curiosity 0". Target difficulty "Easy"'
+    'interactive lesson on "Curiosity 0". Target difficulty "Easy". Lesson depth: Quick'
   )
   await expect(page.getByText('Choose the even number.')).toBeVisible()
 })
@@ -1082,13 +1082,13 @@ test('Workspace hands off queued questions to Learn and keeps their settings unt
   await expect(page.locator('main form,main .modes,main .sources')).toHaveCount(0)
   await page.getByRole('link', { name: /Curiosity 0/ }).click()
   await expect(page.getByLabel('Topic', { exact: true })).toHaveValue('Curiosity 0')
-  await expect(page.getByText('From your queue · Easy · 5 min')).toBeVisible()
+  await expect(page.getByText('From your queue · Easy · Quick')).toBeVisible()
   expect(sent).toHaveLength(0)
   await page.getByRole('button', { name: 'Generate lesson' }).click()
   await expect(page.getByText('Choose the even number.')).toBeVisible()
   expect(sent).toHaveLength(1)
   expect(JSON.parse(sent[0]).contents[0].parts[0].text).toContain(
-    '5-minute interactive lesson on "Curiosity 0". Target difficulty "Easy"'
+    'interactive lesson on "Curiosity 0". Target difficulty "Easy". Lesson depth: Quick'
   )
   await page.goto('/app')
   await expect(page.getByText('Find a question in Discover')).toBeVisible()
@@ -1265,4 +1265,36 @@ test('Header changes engine and thinking together and uses the saved choices on 
   expect(calls[0].url).toContain('gemini-4-hydrogen:')
   expect(calls[0].level).toBe('MEDIUM')
   expect(errors).toEqual([])
+})
+
+test('Lesson depth persists and changes lesson scope without changing thinking mode', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await setup(page)
+  await page.locator('.lessonOptions summary').click()
+  const depth = page.getByLabel('Lesson depth')
+  await expect(depth).toHaveValue('Standard')
+  await expect(depth.locator('option')).toHaveText([
+    'Quick',
+    'Standard',
+    'In-depth',
+    'Comprehensive',
+  ])
+  await depth.selectOption('Comprehensive')
+  await expect(page.getByText(/final challenge/)).toBeVisible()
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(320)
+  await page.reload()
+  await expect(page.locator('.badge')).toHaveAccessibleName(/Gemini free.*Standard/)
+  await page.locator('.lessonOptions summary').click()
+  await expect(depth).toHaveValue('Comprehensive')
+  await page.getByLabel('Topic', { exact: true }).fill('Parity')
+  const request = page.waitForRequest(
+    (r) => r.method() === 'POST' && r.url().includes('streamGenerateContent')
+  )
+  await page.getByText('Generate lesson', { exact: true }).click()
+  const body = (await request).postDataJSON()
+  expect(body.contents[0].parts[0].text).toContain('Aim for 15–18 varied blocks')
+  expect(JSON.stringify(body)).not.toContain('durationMinutes')
+  await expect(page.getByText('Choose the even number.')).toBeVisible()
 })

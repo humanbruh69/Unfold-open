@@ -9,6 +9,7 @@ import { ArrowRight, ArrowUpRight, SlidersHorizontal } from 'lucide-react'
 import { db, saveStudy, uid } from '@/lib/db'
 import { get, useApp, openDrawer, set } from '@/lib/store'
 import { connected } from '@/lib/ai/models'
+import { depthPlans, savedDepth, type Depth } from '@/lib/depth'
 import { lessonPlan } from '@/lib/ai/presentation'
 import { generated, type Study } from '@/lib/schemas'
 import { Engraving } from './Engraving'
@@ -21,14 +22,15 @@ export function useLaunch() {
     topic: string,
     options: {
       attachments?: ReturnType<typeof useSources>['selected']
-      minutes?: number
+      depth?: Depth
       difficulty?: string
       source?: { id: string; title: string; why: string }
     } = {}
   ) {
     if (!topic.trim()) return
     const { learning } = get().p
-    const minutes = options.minutes ?? get().p.minutes
+    const depth = options.depth ?? get().p.depth
+    const scope = depthPlans[depth]
     const level = options.difficulty
       ? ' Target difficulty ' + JSON.stringify(options.difficulty) + '.'
       : ''
@@ -42,7 +44,7 @@ export function useLaunch() {
     return job.ask(
       'lesson',
       plan.lessonSchema,
-      `Build a ${minutes}-minute interactive lesson on ${JSON.stringify(topic)}.${level}${connection} Use 5–18 varied blocks, increasing section starts from 0, concise titles and definitions. Include a multiple_choice with an explanation and a flashcard. ${plan.guide}` +
+      `Build an interactive lesson on ${JSON.stringify(topic)}.${level}${connection} Lesson depth: ${depth}. ${scope.focus} Aim for ${scope.blocks} varied blocks, increasing section starts from 0, concise titles and definitions. Include a multiple_choice with an explanation and a flashcard. ${plan.guide}` +
         sourcePrompt(options.attachments ?? []),
       async (data, generationMeta) => {
         const item = generated.parse({
@@ -50,6 +52,7 @@ export function useLaunch() {
           id: uid(),
           topic,
           version: 1,
+          depth,
           ...(options.attachments?.length && {
             sourceNames: options.attachments.map((x) => x.name),
           }),
@@ -98,6 +101,7 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
   )
   const [customize, setCustomize] = useState(false)
   const queued = !customize && query === initial ? saved : null
+  const queuedDepth = queued ? savedDepth(queued) : undefined
   const sources = useSources(query, source)
   const job = useLaunch()
   const busy =
@@ -112,7 +116,7 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
     else if (query.trim())
       job.launch(query, {
         attachments: sources.selected,
-        minutes: queued?.minutes,
+        depth: queuedDepth,
         difficulty: queued?.difficulty,
       })
   }
@@ -157,11 +161,11 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
           }}
         />
 
-        {queued && (queued.difficulty || queued.minutes) && (
+        {queued && (queued.difficulty || queuedDepth) && (
           <div className="row">
             <small>
               From your queue{queued.difficulty && ' · ' + queued.difficulty}
-              {queued.minutes && ' · ' + queued.minutes + ' min'}
+              {queuedDepth && ' · ' + queuedDepth}
             </small>
             <button type="button" onClick={() => setCustomize(true)}>
               Use my settings
@@ -174,7 +178,7 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
             <summary>
               <SlidersHorizontal size={15} /> Lesson options
             </summary>
-            <Modes showDuration={!queued?.minutes} />
+            <Modes showDepth={!queuedDepth} />
           </details>
         </div>
         <div className="between learnActions">

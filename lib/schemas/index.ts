@@ -1,6 +1,7 @@
 import { curveExperiment, breakdown } from '../simulations/curves'
 import { labDesign } from '../simulations/studio'
 import { z } from 'zod'
+import { depths } from '../depth'
 import { visuals } from './visuals'
 export const text = z.string().trim().min(1).max(30000)
 const list = z.array(text)
@@ -101,7 +102,7 @@ export const lessonWith = <T extends z.ZodType<Block>>(item: T) =>
       description: text,
       subject: text,
       difficulty: text,
-      durationMinutes: z.number().positive(),
+
       objectives: list.min(1),
       prerequisites: list,
       concepts: z.array(z.object({ name: text, definition: text })).min(1),
@@ -136,9 +137,7 @@ export const evaluation = z.object({
 })
 export const discovery = z.object({
   items: z
-    .array(
-      z.object({ title: text, subject: text, difficulty: text, minutes: z.number().positive() })
-    )
+    .array(z.object({ title: text, subject: text, difficulty: text, depth: z.enum(depths) }))
     .min(6)
     .max(9),
 })
@@ -171,6 +170,8 @@ export const generated = lesson
   .extend({
     id: z.uuid(),
     version: z.literal(1),
+    durationMinutes: z.number().positive().optional(),
+    depth: z.enum(depths).optional(),
     generationMeta: meta,
     topic: text,
     position: z.number().int().nonnegative(),
@@ -224,12 +225,22 @@ export const scheduled = z.object({
   confidence: z.number().optional(),
 })
 export type Scheduled = z.infer<typeof scheduled>
-export const batch = z.object({ id: text, items: z.array(discovery.shape.items.element), meta })
+export const batch = z.object({
+  id: text,
+  items: z.array(
+    discovery.shape.items.element.extend({
+      depth: z.enum(depths).optional(),
+      minutes: z.number().positive().optional(),
+    })
+  ),
+  meta,
+})
 export const edge = bridge.extend({ id: text, meta })
 export const queued = z.object({
   title: text,
   meta,
   minutes: z.number().positive().optional(),
+  depth: z.enum(depths).optional(),
   difficulty: text.optional(),
 })
 export const activity = z.object({

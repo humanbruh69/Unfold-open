@@ -1,3 +1,4 @@
+import type { Depth } from './depth'
 import { create } from 'zustand'
 import { type Tier, type Mode, type Level, model, paid } from './ai/models'
 import { db, sanitize } from './db'
@@ -15,7 +16,7 @@ export const defaults = {
   custom: '',
   thinking: 'Standard' as Mode,
   learning: 'First Principles',
-  minutes: 10,
+  depth: 'Standard' as Depth,
   dynamicDiscovery: false,
   thoughts: false,
   auto: false,

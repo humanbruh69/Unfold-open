@@ -18,13 +18,13 @@
 | Workspace | A second lesson list competed with the dashboard. | The dashboard shows progress, reviews, queued questions and labs. Library still has the full lesson history. |
 | Learn | Six starter questions and Surprise me competed with the prompt. | Discover owns the starter questions and the option to generate new ones. |
 | Learn | A curve shortcut and promotions for sources and cross-questioning took up space. | Sources sits beside the prompt. Labs and cross-questioning are available from the relevant lesson. |
-| Learn | Fourteen teaching styles, seven reasoning presets and engine information made starting a lesson feel like setup. | Lesson options shows length and four common styles, plus a saved advanced style if selected. Settings keeps the full set. The header handles engine selection. |
+| Learn | Fourteen teaching styles, seven reasoning presets and engine information made starting a lesson feel like setup. | Lesson options shows depth and four common styles, plus a saved advanced style if selected. Settings keeps the full set. The header handles engine selection. |
 | Discover | Choosing a question required navigating lesson creation controls, filters and engine setup. | Six questions open as editable drafts without a key. Dynamic discovery adds a topic field and optional filters. |
 | Discover | Recent lessons and another lesson composer repeated Learn. | The queue keeps ideas for later. A generated question can also launch a lesson directly. |
 
 ## What the settings actually do
 
-**Style** tells the engine how to teach. **Thinking mode** changes the instructions and the reasoning level requested from supported engines. **Length** is a target reading time. It never starts a countdown. **Difficulty** describes how much prior knowledge a suggested lesson assumes.
+**Style** tells the engine how to teach. **Thinking mode** changes the instructions and the reasoning level requested from supported engines. **Lesson depth** sets the scope and target number of steps. **Difficulty** describes how much prior knowledge a suggested lesson assumes.
 
 For example, **From basics** starts a lesson on floating ice with what density means. It then compares equal masses of water and ice, explains how freezing changes volume and asks which sample is less dense.
 

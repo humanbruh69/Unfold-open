@@ -234,7 +234,7 @@ function Reader({ s }: { s: Study }) {
       ))}
       <details className="lessonOptions">
         <summary>Teaching style</summary>
-        <Modes showDuration={false} />
+        <Modes showDepth={false} />
       </details>
       {p.learning !==
         (s.adaptations?.at(-1)?.meta.learningMode ?? s.generationMeta.learningMode) && (

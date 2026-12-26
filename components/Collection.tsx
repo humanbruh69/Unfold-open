@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { db, uid } from '@/lib/db'
 import { useApp, pref } from '@/lib/store'
 import { connected } from '@/lib/ai/models'
+import { depths, savedDepth, type Depth } from '@/lib/depth'
 import { dedupe, discovery } from '@/lib/schemas'
 import { ArrowUpRight } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -85,7 +86,7 @@ export function Discover() {
   const [query, type] = useState(''),
     [subject, filter] = useState(''),
     [difficulty, level] = useState(''),
-    [duration, time] = useState(''),
+    [depth, setDepth] = useState<Depth | ''>(''),
     [route, choose] = useState('Surprise me')
   const router = useRouter()
   const {
@@ -118,14 +119,18 @@ export function Discover() {
       query,
       subject,
       difficulty,
-      duration,
+      depth,
     }
     job.ask(
       'discovery',
       discovery,
       `Return six distinct curiosity-provoking questions for "${route}". For Adjacent Exploration connect to prior concepts. For Outside My Bubble exclude all previously explored subjects. Honor nonempty filters. ${JSON.stringify(context)}`,
       async (d, meta) => {
-        await db.batches.put({ id: uid(), items: dedupe(d.items, titles), meta })
+        await db.batches.put({
+          id: uid(),
+          items: dedupe(d.items, titles).map((item) => (depth ? { ...item, depth } : item)),
+          meta,
+        })
       }
     )
   }
@@ -203,13 +208,13 @@ export function Discover() {
                   />
                 </label>
                 <label>
-                  <span className="mono">Duration</span>
+                  <span className="mono">Lesson depth</span>
                   <Select
-                    name="Duration"
-                    reset="Any duration"
-                    items={['5 min', '10 min', '15 min', '30 min', '45 min', '60 min']}
-                    value={duration}
-                    change={time}
+                    name="Lesson depth"
+                    reset="Any depth"
+                    items={[...depths]}
+                    value={depth}
+                    change={(value) => setDepth(value as Depth | '')}
                   />
                 </label>
               </div>
@@ -248,7 +253,7 @@ export function Discover() {
                   <Engraving subject={x.subject} />
                   <div>
                     <small className="mono">
-                      {x.subject} / {x.minutes} min / {x.difficulty}
+                      {x.subject} / {savedDepth(x) ?? 'Standard'} / {x.difficulty}
                     </small>
                     <h3>{x.title}</h3>
                   </div>
@@ -256,7 +261,9 @@ export function Discover() {
                     <button
                       className="outline"
                       disabled={job.busy}
-                      onClick={() => job.launch(x.title, x)}
+                      onClick={() =>
+                        job.launch(x.title, { difficulty: x.difficulty, depth: savedDepth(x) })
+                      }
                     >
                       Generate lesson →
                     </button>
@@ -264,7 +271,7 @@ export function Discover() {
                       onClick={() =>
                         db.queue.put({
                           title: x.title,
-                          minutes: x.minutes,
+                          depth: savedDepth(x),
                           difficulty: x.difficulty,
                           meta: batch.meta,
                         })

@@ -25,6 +25,7 @@ import {
 import { MotionConfig } from 'motion/react'
 import { defaults, useApp, set, openDrawer } from '@/lib/store'
 import { validate } from '@/lib/ai/client'
+import { savedDepth } from '@/lib/depth'
 import { db } from '@/lib/db'
 import { Badge, EngineControls, KeyCenter, Locked } from './Models'
 const pages = [
@@ -93,7 +94,7 @@ let init: Promise<void> | undefined
 async function boot() {
   try {
     const p = await db.settings.get('preferences')
-    set({ p: { ...defaults, ...p }, ready: true })
+    set({ p: { ...defaults, ...p, depth: savedDepth(p ?? {}) ?? defaults.depth }, ready: true })
     const saved = localStorage.getItem('unfold.key')
     const value = sessionStorage.getItem('unfold.key') || saved
     if (value) await validate(value, !sessionStorage.getItem('unfold.key'))

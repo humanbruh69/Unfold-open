@@ -22,11 +22,13 @@ The homepage at `/` introduces the learning tools, with an explorable brain, lin
 
 **What are we learning today?** opens **Learn** at `/learn`. **Continue learning** returns to the saved step in your most recent unfinished lesson. Start typing a new question and matching lessons replace that shortcut. Reopening a lesson uses no Gemini quota.
 
-Draft your own question and attach sources before connecting an engine. **Lesson options** lets you set the length and teaching style. **From basics** (First Principles) builds an explanation one fact at a time. **Plain language** uses everyday examples. **Visual** asks for a figure and **Practice questions** tests what you know. Tap the engine name in the top right to change the engine or thinking mode. Find all teaching styles under **Settings → Lesson defaults**. Select **Generate lesson** to send your prompt.
+Draft your own question and attach sources before connecting an engine. **Lesson options** lets you set lesson depth and teaching style. **From basics** (First Principles) builds an explanation one fact at a time. **Plain language** uses everyday examples. **Visual** asks for a figure and **Practice questions** tests what you know. Tap the engine name in the top right to change the engine or thinking mode. Find all teaching styles under **Settings → Lesson defaults**. Select **Generate lesson** to send your prompt.
+
+**Lesson depth** guides coverage. Quick targets 5–6 steps, Standard 7–10, In-depth 11–14 and Comprehensive 15–18. The engine can vary the count. Longer lessons may use more tokens.
 
 In **Discover** at `/discover`, pick any of six starter questions to edit in Learn. Turn on **Dynamic discovery** to see your last generated questions or request a new set. Optionally enter a topic or expand **Filters**. **Generate questions** or **New questions** asks Gemini for six ideas using your topic, filters, recent lesson topics and titles to avoid repeating. Browsing and switching modes use no Gemini quota. Queue a suggestion for later or select **Generate lesson** to send a separate request.
 
-Opening a queued question from Workspace fills in the Learn prompt without generating anything. Keep the suggested difficulty and duration or select **Use my settings**. Editing the question switches to your own settings. Completing generation with the original question clears it from the queue.
+Opening a queued question from Workspace fills in the Learn prompt without generating anything. Keep the suggested difficulty and depth or select **Use my settings**. Editing the question switches to your own settings. Completing generation with the original question clears it from the queue.
 
 ## Library
 
