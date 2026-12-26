@@ -120,7 +120,7 @@ async function setup(page: Page, fromHome = false) {
                       : body.includes('curiosity-provoking')
                         ? {
                             items: Array.from({ length: 6 }, (_, i) => ({
-                              title: 'Curiosity ' + i,
+                              title: (body.includes('Curiosity 0') ? 'Fresh ' : 'Curiosity ') + i,
                               depth: 'Quick',
                               subject: [
                                 'Quantum mechanics',
@@ -1124,6 +1124,31 @@ test('Legacy Workspace deep links open editable drafts in Learn without an engin
     .getByRole('link', { name: /Turn this question into a lab/ })
     .click()
   await expect(page.getByLabel('What do you want to build?')).toHaveValue(question)
+})
+
+test('Discover offers another set after the last question and keeps the queue', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 760 })
+  const errors = await setup(page)
+  await page.goto('/discover')
+  await page.getByRole('switch', { name: 'Dynamic discovery' }).click()
+  await page.getByLabel('Search topics').fill('Music')
+  await page.getByRole('button', { name: /Generate questions/ }).click()
+  const cards = page.locator('.discoveryItem')
+  await expect(cards).toHaveCount(6)
+  await cards.first().getByText('+ Queue').click()
+  await expect(cards.first()).toContainText('Queued')
+  const more = page.getByRole('button', { name: 'Show me another set' })
+  await more.click()
+  await expect(page.getByText('Fresh 0', { exact: true })).toBeInViewport()
+  await expect(page.getByLabel('Search topics')).toHaveValue('Music')
+  await expect(page.getByRole('link', { name: /Open in Learn/ })).toBeVisible()
+  await more.click()
+  await expect(page.getByText(/Those questions were repeats/)).toBeInViewport()
+  await expect(cards.first()).toContainText('Fresh 0')
+  await expect(more).toBeEnabled()
+  expect(errors).toEqual([])
 })
 
 test('Discover separates free rabbit holes from on-demand engine requests', async ({ page }) => {

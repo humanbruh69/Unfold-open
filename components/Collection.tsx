@@ -1,13 +1,13 @@
 'use client'
 import Link from 'next/link'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { db, uid } from '@/lib/db'
 import { useApp, pref } from '@/lib/store'
 import { connected } from '@/lib/ai/models'
 import { depths, savedDepth, type Depth } from '@/lib/depth'
 import { dedupe, discovery } from '@/lib/schemas'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, RefreshCw } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { Engraving } from './Engraving'
 import { useLaunch } from './Home'
@@ -105,12 +105,17 @@ export function Discover() {
   const lessons = useLiveQuery(() => db.lessons.orderBy('viewed').reverse().toArray()) ?? [],
     queue = useLiveQuery(() => db.queue.toArray()) ?? []
   const batches = useLiveQuery(() => db.batches.toArray()) ?? []
-  const batch = batches.slice().sort((a, b) => b.meta.createdAt - a.meta.createdAt)[0]
+  const ordered = batches.slice().sort((a, b) => a.meta.createdAt - b.meta.createdAt)
+  const batch = ordered.at(-1)
+  const results = useRef<HTMLHeadingElement>(null)
+  const [repeated, setRepeated] = useState(false)
+  const disabled = !ready || tier === 'validating' || job.busy
   function fresh() {
+    setRepeated(false)
     const titles = [
       ...queue.map((q) => q.title),
       ...lessons.map((l) => l.title),
-      ...batches.flatMap((b) => b.items.map((i) => i.title)),
+      ...ordered.flatMap((b) => b.items.map((i) => i.title)),
     ]
     const context = {
       topics: lessons
@@ -130,11 +135,16 @@ export function Discover() {
     job.ask(
       'discovery',
       discovery,
-      `Return six distinct curiosity-provoking questions for "${route}". For Adjacent Exploration connect to prior concepts. For Outside My Bubble exclude all previously explored subjects. Honor nonempty filters. ${JSON.stringify(context)}`,
+      `Return six distinct curiosity-provoking questions for "${route}". For Adjacent Exploration connect to prior concepts. For Outside My Bubble exclude all previously explored subjects. Honor nonempty filters. Explore fresh angles and avoid rephrasing previous questions. ${JSON.stringify(context)}`,
       async (d, meta) => {
+        const items = dedupe(d.items, titles)
+        if (!items.length) {
+          setRepeated(true)
+          return
+        }
         await db.batches.put({
           id: uid(),
-          items: dedupe(d.items, titles).map((item) => (depth ? { ...item, depth } : item)),
+          items: items.map((item) => (depth ? { ...item, depth } : item)),
           meta,
         })
       }
@@ -238,22 +248,24 @@ export function Discover() {
               <small>
                 Gemini uses your topic and recent study history only when you request questions.
               </small>
-              <button
-                className="primary"
-                disabled={!ready || tier === 'validating' || job.busy}
-                onClick={fresh}
-              >
+              <button className="primary" disabled={disabled} onClick={fresh}>
                 {!ok ? 'Add engine' : batch ? 'New questions' : 'Generate questions'} →
               </button>
             </div>
           </div>
+          {batch && (
+            <h2 ref={results} tabIndex={-1} style={{ scrollMarginTop: 90 }}>
+              Latest questions
+            </h2>
+          )}
           {job.status}
+          {(repeated || batch?.items.length === 0) && !job.busy && (
+            <small role="status">
+              Those questions were repeats. Try another set or change your filters.
+            </small>
+          )}
           {batch && (
             <>
-              <h2>Latest questions</h2>
-              {!batch.items.length && (
-                <small>All suggestions were duplicates. Try a different filter.</small>
-              )}
               {batch.items.map((x) => (
                 <div key={x.title} className="listItem discoveryItem">
                   <Engraving subject={x.subject} topic={x.title} />
@@ -288,6 +300,20 @@ export function Discover() {
                   </div>
                 </div>
               ))}
+              <button
+                className="primary"
+                disabled={disabled}
+                onClick={() => {
+                  if (ok) {
+                    results.current?.focus({ preventScroll: true })
+                    results.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+                  }
+                  fresh()
+                }}
+              >
+                <RefreshCw size={17} aria-hidden="true" />
+                {ok ? 'Show me another set' : 'Add engine'}
+              </button>
             </>
           )}
         </section>
