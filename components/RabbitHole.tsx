@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { lessonPlan } from '@/lib/ai/presentation'
 import { get } from '@/lib/store'
 import Link from 'next/link'
-import { ArrowLeft, ArrowUpRight, Orbit } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Orbit, Layers, Shuffle, Scale } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, schedule } from '@/lib/db'
 import { review, rabbitPaths, type Study } from '@/lib/schemas'
@@ -31,8 +31,20 @@ export function RabbitHole({ lesson: s }: { lesson: Study }) {
   const completion = useLiveQuery(() => db.events.get('complete:' + s.id), [s.id])
   const start = s.blocks.length
   const count = Math.min(3, 100 - start)
-  function continueLesson() {
-    if (count <= 0) return
+  function continueLesson(direction: 'deeper' | 'challenge') {
+    const goal =
+      direction === 'deeper'
+        ? 'Explain the underlying mechanism behind a key idea. Work through a more advanced example step by step.'
+        : 'Test a central claim against the strongest credible objection or counterexample. For established facts, test a misconception or boundary condition. Explain what the evidence supports without inventing controversy.'
+    if (count <= 0) {
+      return job.launch(
+        (direction === 'deeper' ? 'Go deeper into ' : 'Critically examine ') +
+          s.title.slice(0, 200),
+        {
+          source: { id: s.id, title: s.title, why: goal },
+        }
+      )
+    }
     const plan = lessonPlan(s.topic, get().p.learning)
     const context = {
       topic: s.topic.slice(0, 500),
@@ -47,7 +59,7 @@ export function RabbitHole({ lesson: s }: { lesson: Study }) {
         title: z.string().trim().min(1).max(150),
         blocks: plan.blockSchema.array().length(count),
       }),
-      `Continue the completed lesson with one new section of exactly ${count} steps. Build on prior knowledge without repetition. Teach the next idea through an example and finish with a practice question. ${plan.guide} Context: ${JSON.stringify(context)}`,
+      `Continue the completed lesson with one new section of exactly ${count} steps. Build on prior knowledge without repetition. ${goal} Finish with a practice question. ${plan.guide} Context: ${JSON.stringify(context)}`,
       async (data, meta) => {
         await db.transaction('rw', db.lessons, db.cards, async () => {
           const current = await db.lessons.get(s.id)
@@ -91,18 +103,6 @@ export function RabbitHole({ lesson: s }: { lesson: Study }) {
           ? `Lesson complete · +${rules.finish} neurons`
           : 'Lesson complete'}
       </strong>
-      {count > 0 && (
-        <>
-          <button className="primary" disabled={job.busy} onClick={continueLesson}>
-            Continue lesson →
-          </button>
-          <small>
-            Gemini will add {count} new {count === 1 ? 'step' : 'steps'} to this lesson using your
-            quota.
-          </small>
-        </>
-      )}
-      {job.status}
       <hr />
       <div className="between">
         <span className="mono">
@@ -115,18 +115,47 @@ export function RabbitHole({ lesson: s }: { lesson: Study }) {
       <h2>
         Where does this lead<i>?</i>
       </h2>
-      {!s.rabbit ? (
+      <div className="rabbitDirections">
+        <button disabled={job.busy} onClick={() => continueLesson('deeper')}>
+          <Layers size={20} />
+          <span>
+            <strong>Go deeper</strong>See how it works, step by step.
+          </span>
+        </button>
+        <button
+          disabled={job.busy}
+          onClick={() => {
+            if (!s.rabbit) return explore()
+            const paths = document.getElementById('connections')
+            paths?.focus({ preventScroll: true })
+            paths?.scrollIntoView({ block: 'start' })
+          }}
+        >
+          <Shuffle size={20} />
+          <span>
+            <strong>Go sideways</strong>
+            {s.rabbit ? 'Revisit three saved connections.' : 'Find three links to other fields.'}
+          </span>
+        </button>
+        <button disabled={job.busy} onClick={() => continueLesson('challenge')}>
+          <Scale size={20} />
+          <span>
+            <strong>Challenge this</strong>Test an assumption or find its limits.
+          </span>
+        </button>
+      </div>
+      <small>
+        {count > 0
+          ? `Go deeper and Challenge this add ${count} ${count === 1 ? 'step' : 'steps'} to this lesson.`
+          : 'This lesson is full. Go deeper and Challenge this start a linked lesson.'}{' '}
+        New content uses engine quota.
+      </small>
+      {job.status}
+      {s.rabbit && (
         <>
-          <p>
-            Follow this lesson into three unexpected fields. Gemini will suggest three questions and
-            save them here.
-          </p>
-          <button className="outline" disabled={job.busy} onClick={explore}>
-            Find three connections <ArrowUpRight size={18} />
-          </button>
-        </>
-      ) : (
-        <>
+          <h3 id="connections" tabIndex={-1}>
+            Connections
+          </h3>
           <Tag meta={s.rabbit.meta} />
           {s.rabbit.paths.items.map(({ subject, question, why }, i) => {
             const child = children?.find((l) => l.topic === question)

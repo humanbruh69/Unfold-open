@@ -728,7 +728,7 @@ test('Passport earns neurons, follows on-demand Rabbit Hole paths and reopens th
   await page.getByRole('button', { name: 'Complete lesson' }).click()
   await expect(page.getByText('Lesson complete · +300 neurons')).toBeVisible()
   expect(requests).toHaveLength(1)
-  await page.getByRole('button', { name: 'Find three connections' }).click()
+  await page.getByRole('button', { name: /Go sideways/ }).click()
   await expect(page.locator('.rabbitPath')).toHaveCount(3)
   expect(requests).toHaveLength(2)
   expect(requests[1]).not.toContain('Four is divisible')
@@ -1357,7 +1357,11 @@ test('Continue lesson appends steps, preserves bookmarks and awards completion o
   const url = page.url()
   await page.getByText('Complete lesson', { exact: true }).click()
   await expect(page.getByText('Lesson complete · +300 neurons')).toBeVisible()
-  await page.getByRole('button', { name: /Continue lesson/ }).click()
+  const deeper = page.waitForRequest(
+    (r) => r.url().includes('streamGenerateContent') && r.method() === 'POST'
+  )
+  await page.getByRole('button', { name: /Go deeper/ }).click()
+  expect((await deeper).postData()).toContain('underlying mechanism')
   await expect(page.getByText('Two pairs make four.')).toBeVisible()
   await expect(page).toHaveURL(url)
   await page.goto('/learn')
@@ -1369,6 +1373,15 @@ test('Continue lesson appends steps, preserves bookmarks and awards completion o
   await page.getByText('Continue →').click()
   await page.getByText('Complete lesson', { exact: true }).click()
   await expect(page.getByText('Lesson complete', { exact: true })).toBeVisible()
+  const challenge = page.waitForRequest(
+    (r) => r.url().includes('streamGenerateContent') && r.method() === 'POST'
+  )
+  await page.getByRole('button', { name: /Challenge this/ }).click()
+  const prompt = (await challenge).postData()
+  expect(prompt).toContain('credible objection')
+  expect(prompt).toContain('Adding pairs')
+  await expect(page.locator('.lessonRail button')).toHaveCount(8)
+  await expect(page).toHaveURL(url)
   await page.goto('/app')
   await expect(page.locator('.passportStrip')).toContainText('1,000,400 neurons')
   expect(errors).toEqual([])
