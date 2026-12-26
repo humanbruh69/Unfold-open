@@ -177,6 +177,7 @@ export const generated = lesson
     position: z.number().int().nonnegative(),
     viewed: z.number(),
     completed: z.boolean(),
+    extended: z.boolean().optional(),
     sourceNames,
     rabbit: z.object({ paths: rabbitPaths, meta }).optional(),
     origin: z.object({ id: z.uuid(), why: text.max(260) }).optional(),

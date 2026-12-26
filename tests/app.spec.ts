@@ -64,62 +64,71 @@ async function setup(page: Page, fromHome = false) {
     }
     const data =
       oralFixture(body, () => examined++) ??
-      (body.includes('Find three unexpected connections')
+      (body.includes('Continue the completed lesson')
         ? {
-            items: [
-              {
-                subject: 'Music',
-                question: 'How can a rhythm alternate between odd and even beats?',
-                why: 'A pulse can group beats in pairs.',
-              },
-              {
-                subject: 'Physics',
-                question: 'How does parity relate to mirrors?',
-                why: 'Reflection flips a spatial coordinate.',
-              },
-              {
-                subject: 'Computing',
-                question: 'How does a parity bit work?',
-                why: 'One extra bit records whether a count is even.',
-              },
+            title: 'Adding pairs',
+            blocks: [
+              { type: 'explanation', text: 'Two pairs make four.' },
+              { type: 'explanation', text: 'Even sums stay even.' },
+              { type: 'flashcard', text: 'Is six even?', answer: 'Yes.' },
             ],
           }
-        : body.includes('How does a parity bit work?')
+        : body.includes('Find three unexpected connections')
           ? {
-              ...sample,
-              title: 'Counting bits',
-              subject: 'Computing',
-              concepts: [{ name: 'Bit', definition: 'Binary digit' }],
+              items: [
+                {
+                  subject: 'Music',
+                  question: 'How can a rhythm alternate between odd and even beats?',
+                  why: 'A pulse can group beats in pairs.',
+                },
+                {
+                  subject: 'Physics',
+                  question: 'How does parity relate to mirrors?',
+                  why: 'Reflection flips a spatial coordinate.',
+                },
+                {
+                  subject: 'Computing',
+                  question: 'How does a parity bit work?',
+                  why: 'One extra bit records whether a count is even.',
+                },
+              ],
             }
-          : body.includes('motion data in a table') && !body.includes('explain in prose')
-            ? readings
-            : body.includes('triangle with its diagram')
-              ? {
-                  ...sample,
-                  title: 'Missing side',
-                  description: 'Using the Pythagorean theorem.',
-                  blocks: [measured, ...sample.blocks],
-                }
-              : body.includes('UNFOLD lab renderer')
-                ? body.includes('make it helical')
-                  ? revisedLab
-                  : generatedLab
-                : body.includes('Explore the tangent')
-                  ? steps
-                  : body.includes('slopes exercise')
-                    ? visualLesson
-                    : body.includes('curiosity-provoking')
-                      ? {
-                          items: Array.from({ length: 6 }, (_, i) => ({
-                            title: 'Curiosity ' + i,
-                            depth: 'Quick',
-                            subject: 'Physics',
-                            difficulty: 'Easy',
-                          })),
-                        }
-                      : body.includes('one new block')
-                        ? { type: 'explanation', text: 'Answered by tutor.' }
-                        : sample)
+          : body.includes('How does a parity bit work?')
+            ? {
+                ...sample,
+                title: 'Counting bits',
+                subject: 'Computing',
+                concepts: [{ name: 'Bit', definition: 'Binary digit' }],
+              }
+            : body.includes('motion data in a table') && !body.includes('explain in prose')
+              ? readings
+              : body.includes('triangle with its diagram')
+                ? {
+                    ...sample,
+                    title: 'Missing side',
+                    description: 'Using the Pythagorean theorem.',
+                    blocks: [measured, ...sample.blocks],
+                  }
+                : body.includes('UNFOLD lab renderer')
+                  ? body.includes('make it helical')
+                    ? revisedLab
+                    : generatedLab
+                  : body.includes('Explore the tangent')
+                    ? steps
+                    : body.includes('slopes exercise')
+                      ? visualLesson
+                      : body.includes('curiosity-provoking')
+                        ? {
+                            items: Array.from({ length: 6 }, (_, i) => ({
+                              title: 'Curiosity ' + i,
+                              depth: 'Quick',
+                              subject: 'Physics',
+                              difficulty: 'Easy',
+                            })),
+                          }
+                        : body.includes('one new block')
+                          ? { type: 'explanation', text: 'Answered by tutor.' }
+                          : sample)
     const text = JSON.stringify(data)
     const chunks = [
       {
@@ -1297,4 +1306,33 @@ test('Lesson depth persists and changes lesson scope without changing thinking m
   expect(body.contents[0].parts[0].text).toContain('Aim for 15–18 varied blocks')
   expect(JSON.stringify(body)).not.toContain('durationMinutes')
   await expect(page.getByText('Choose the even number.')).toBeVisible()
+})
+
+test('Continue lesson appends steps, preserves bookmarks and awards completion once', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 740 })
+  const errors = await setup(page)
+  await page.getByLabel('Topic', { exact: true }).fill('Parity')
+  await page.getByText('Generate lesson', { exact: true }).click()
+  await page.getByLabel('Bookmark step').click()
+  await page.getByText('Continue →').click()
+  const url = page.url()
+  await page.getByText('Complete lesson', { exact: true }).click()
+  await expect(page.getByText('Lesson complete · +300 neurons')).toBeVisible()
+  await page.getByRole('button', { name: /Continue lesson/ }).click()
+  await expect(page.getByText('Two pairs make four.')).toBeVisible()
+  await expect(page).toHaveURL(url)
+  await page.goto('/learn')
+  await page.getByText('Continue learning').click()
+  await expect(page.getByText('Two pairs make four.')).toBeVisible()
+  await expect(page.locator('.lessonRail button')).toHaveCount(5)
+  await expect(page.locator('.lessonRail button').first()).toHaveAttribute('data-saved', 'true')
+  await page.getByText('Continue →').click()
+  await page.getByText('Continue →').click()
+  await page.getByText('Complete lesson', { exact: true }).click()
+  await expect(page.getByText('Lesson complete', { exact: true })).toBeVisible()
+  await page.goto('/app')
+  await expect(page.locator('.passportStrip')).toContainText('1,000,400 neurons')
+  expect(errors).toEqual([])
 })

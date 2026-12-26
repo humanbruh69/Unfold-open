@@ -98,6 +98,7 @@ export async function completeLesson(id: string) {
     const lesson = await db.lessons.get(id)
     if (!lesson || lesson.completed) return
     await db.lessons.update(id, { completed: true })
+    if (lesson.extended) return
     await db.events.put({
       id: 'complete:' + id,
       lessonId: id,

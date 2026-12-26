@@ -1,9 +1,12 @@
 'use client'
+import { z } from 'zod'
+import { lessonPlan } from '@/lib/ai/presentation'
+import { get } from '@/lib/store'
 import Link from 'next/link'
 import { ArrowLeft, ArrowUpRight, Orbit } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '@/lib/db'
-import { rabbitPaths, type Study } from '@/lib/schemas'
+import { db, schedule } from '@/lib/db'
+import { review, rabbitPaths, type Study } from '@/lib/schemas'
 import { rules } from '@/lib/neurons'
 import { useLaunch } from './Home'
 import { Tag } from './Job'
@@ -26,6 +29,46 @@ export function RabbitHole({ lesson: s }: { lesson: Study }) {
     [s.id]
   )
   const completion = useLiveQuery(() => db.events.get('complete:' + s.id), [s.id])
+  const start = s.blocks.length
+  const count = Math.min(3, 100 - start)
+  function continueLesson() {
+    if (count <= 0) return
+    const plan = lessonPlan(s.topic, get().p.learning)
+    const context = {
+      topic: s.topic.slice(0, 500),
+      title: s.title.slice(0, 200),
+      difficulty: s.difficulty,
+      covered: s.sections.slice(-12).map((section) => section.title.slice(0, 100)),
+      lastSteps: s.blocks.slice(-3).map((block) => block.text.slice(0, 350)),
+    }
+    void job.ask(
+      'lesson',
+      z.object({
+        title: z.string().trim().min(1).max(150),
+        blocks: plan.blockSchema.array().length(count),
+      }),
+      `Continue the completed lesson with one new section of exactly ${count} steps. Build on prior knowledge without repetition. Teach the next idea through an example and finish with a practice question. ${plan.guide} Context: ${JSON.stringify(context)}`,
+      async (data, meta) => {
+        await db.transaction('rw', db.lessons, db.cards, async () => {
+          const current = await db.lessons.get(s.id)
+          if (!current?.completed || current.blocks.length !== start) return
+          await db.lessons.update(s.id, {
+            blocks: [...current.blocks, ...data.blocks],
+            sections: [...current.sections, { title: data.title, start }],
+            position: start,
+            extended: true,
+            completed: false,
+            viewed: Date.now(),
+          })
+          for (const block of data.blocks) {
+            const card = review.safeParse(block)
+            if (card.success) await db.cards.add(schedule(card.data, s.id, meta))
+          }
+        })
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
+    )
+  }
   function explore() {
     void job.ask(
       'rabbit hole discovery',
@@ -43,7 +86,24 @@ export function RabbitHole({ lesson: s }: { lesson: Study }) {
   }
   return (
     <section id="rabbit" tabIndex={-1} className="rabbitPanel stack">
-      {completion && <strong>Lesson complete · +{rules.finish} neurons</strong>}
+      <strong>
+        {completion && !s.extended
+          ? `Lesson complete · +${rules.finish} neurons`
+          : 'Lesson complete'}
+      </strong>
+      {count > 0 && (
+        <>
+          <button className="primary" disabled={job.busy} onClick={continueLesson}>
+            Continue lesson →
+          </button>
+          <small>
+            Gemini will add {count} new {count === 1 ? 'step' : 'steps'} to this lesson using your
+            quota.
+          </small>
+        </>
+      )}
+      {job.status}
+      <hr />
       <div className="between">
         <span className="mono">
           <Orbit size={19} /> Rabbit Hole Mode
@@ -61,7 +121,7 @@ export function RabbitHole({ lesson: s }: { lesson: Study }) {
             Follow this lesson into three unexpected fields. Gemini will suggest three questions and
             save them here.
           </p>
-          <button className="primary" disabled={job.busy} onClick={explore}>
+          <button className="outline" disabled={job.busy} onClick={explore}>
             Find three connections <ArrowUpRight size={18} />
           </button>
         </>
@@ -100,7 +160,6 @@ export function RabbitHole({ lesson: s }: { lesson: Study }) {
           <small>New lessons use Gemini. Reopening a saved lesson is free.</small>
         </>
       )}
-      {job.status}
     </section>
   )
 }
