@@ -122,7 +122,14 @@ async function setup(page: Page, fromHome = false) {
                             items: Array.from({ length: 6 }, (_, i) => ({
                               title: 'Curiosity ' + i,
                               depth: 'Quick',
-                              subject: 'Physics',
+                              subject: [
+                                'Quantum mechanics',
+                                'Machine learning',
+                                'Botany',
+                                'Astrophysics',
+                                'Cooking',
+                                'Zoology',
+                              ][i],
                               difficulty: 'Easy',
                             })),
                           }
@@ -1139,6 +1146,11 @@ test('Discover separates free rabbit holes from on-demand engine requests', asyn
   await page.getByLabel('Search topics').fill('Music')
   await page.getByRole('button', { name: /Generate questions/ }).click()
   await expect(page.locator('.discoveryItem')).toHaveCount(6)
+  expect(
+    await page
+      .locator('.discoveryItem .engraving')
+      .evaluateAll((elements) => elements.map((el) => el.getAttribute('data-motif')))
+  ).toEqual(['quantum', 'ai', 'botany', 'astrophysics', 'cooking', 'zoology'])
   await toggle.click()
   await expect(page.locator('.seeds button')).toHaveCount(6)
   await toggle.click()

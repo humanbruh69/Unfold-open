@@ -28,6 +28,12 @@ const subjects = [
   'History',
   'Engineering',
   'Computer Science',
+  'Astrophysics',
+  'Quantum Physics',
+  'Zoology',
+  'Botany',
+  'AI',
+  'Cooking',
   'Cinema',
   'Art',
   'Astronomy',
@@ -250,7 +256,7 @@ export function Discover() {
               )}
               {batch.items.map((x) => (
                 <div key={x.title} className="listItem discoveryItem">
-                  <Engraving subject={x.subject} />
+                  <Engraving subject={x.subject} topic={x.title} />
                   <div>
                     <small className="mono">
                       {x.subject} / {savedDepth(x) ?? 'Standard'} / {x.difficulty}
