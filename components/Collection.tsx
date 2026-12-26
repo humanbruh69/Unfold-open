@@ -110,6 +110,17 @@ export function Discover() {
   const results = useRef<HTMLHeadingElement>(null)
   const [repeated, setRepeated] = useState(false)
   const disabled = !ready || tier === 'validating' || job.busy
+  const skipped = ordered.flatMap((b) => b.items.filter((item) => item.skipped))
+  function markSkipped(title: string, value: boolean) {
+    if (!batch) return
+    return db.batches
+      .where('id')
+      .equals(batch.id)
+      .modify((current) => {
+        const item = current.items.find((item) => item.title === title)
+        if (item) item.skipped = value
+      })
+  }
   function fresh() {
     setRepeated(false)
     const titles = [
@@ -125,6 +136,11 @@ export function Discover() {
           l.title,
           ...l.concepts.slice(0, 4).map((c) => c.name.slice(0, 60)),
         ]),
+      queued: queue
+        .filter((q) => !skipped.some((x) => x.title === q.title))
+        .slice(-8)
+        .map((q) => q.title.slice(0, 120)),
+      notInterested: skipped.slice(-12).map((x) => x.title.slice(0, 120)),
       availableSubjects: subjects,
       avoidDuplicates: titles.slice(-36).map((t) => t.slice(0, 120)),
       query,
@@ -135,7 +151,7 @@ export function Discover() {
     job.ask(
       'discovery',
       discovery,
-      `Return six distinct curiosity-provoking questions for "${route}". For Adjacent Exploration connect to prior concepts. For Outside My Bubble exclude all previously explored subjects. Honor nonempty filters. Explore fresh angles and avoid rephrasing previous questions. ${JSON.stringify(context)}`,
+      `Return six distinct curiosity-provoking questions for "${route}". For Adjacent Exploration connect to prior concepts. For Outside My Bubble exclude all previously explored subjects. Treat queued questions and studied topics as interests. Avoid similar angles to notInterested without excluding entire subjects. Prioritize the chosen route and nonempty filters. Explore fresh angles and avoid rephrasing previous questions. ${JSON.stringify(context)}`,
       async (d, meta) => {
         const items = dedupe(d.items, titles)
         if (!items.length) {
@@ -246,7 +262,7 @@ export function Discover() {
             </details>
             <div className="between">
               <small>
-                Gemini uses your topic and recent study history only when you request questions.
+                When you request questions, Gemini uses your topic, recent lessons, queue and skips.
               </small>
               <button className="primary" disabled={disabled} onClick={fresh}>
                 {!ok ? 'Add engine' : batch ? 'New questions' : 'Generate questions'} →
@@ -266,40 +282,64 @@ export function Discover() {
           )}
           {batch && (
             <>
-              {batch.items.map((x) => (
-                <div key={x.title} className="listItem discoveryItem">
-                  <Engraving subject={x.subject} topic={x.title} />
-                  <div>
-                    <small className="mono">
-                      {x.subject} / {savedDepth(x) ?? 'Standard'} / {x.difficulty}
-                    </small>
-                    <h3>{x.title}</h3>
+              {batch.items
+                .filter((x) => !x.skipped)
+                .map((x) => (
+                  <div key={x.title} className="listItem discoveryItem">
+                    <Engraving subject={x.subject} topic={x.title} />
+                    <div>
+                      <small className="mono">
+                        {x.subject} / {savedDepth(x) ?? 'Standard'} / {x.difficulty}
+                      </small>
+                      <h3>{x.title}</h3>
+                    </div>
+                    <div className="row">
+                      <button
+                        className="outline"
+                        disabled={job.busy}
+                        onClick={() =>
+                          job.launch(x.title, { difficulty: x.difficulty, depth: savedDepth(x) })
+                        }
+                      >
+                        Generate lesson →
+                      </button>
+                      <button
+                        onClick={() =>
+                          db.queue.put({
+                            title: x.title,
+                            depth: savedDepth(x),
+                            difficulty: x.difficulty,
+                            meta: batch.meta,
+                          })
+                        }
+                      >
+                        {queue.some((q) => q.title === x.title) ? 'Queued ✓' : '+ Queue'}
+                      </button>
+                      {!queue.some((q) => q.title === x.title) && (
+                        <button disabled={job.busy} onClick={() => markSkipped(x.title, true)}>
+                          Not interested
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div className="row">
-                    <button
-                      className="outline"
-                      disabled={job.busy}
-                      onClick={() =>
-                        job.launch(x.title, { difficulty: x.difficulty, depth: savedDepth(x) })
-                      }
-                    >
-                      Generate lesson →
-                    </button>
-                    <button
-                      onClick={() =>
-                        db.queue.put({
-                          title: x.title,
-                          depth: savedDepth(x),
-                          difficulty: x.difficulty,
-                          meta: batch.meta,
-                        })
-                      }
-                    >
-                      {queue.some((q) => q.title === x.title) ? 'Queued ✓' : '+ Queue'}
-                    </button>
-                  </div>
-                </div>
-              ))}
+                ))}
+              {batch.items.some((x) => x.skipped) && (
+                <details>
+                  <summary>
+                    Skipped this set ({batch.items.filter((x) => x.skipped).length})
+                  </summary>
+                  {batch.items
+                    .filter((x) => x.skipped)
+                    .map((x) => (
+                      <div className="between" key={x.title}>
+                        <small>{x.title}</small>
+                        <button disabled={job.busy} onClick={() => markSkipped(x.title, false)}>
+                          Undo
+                        </button>
+                      </div>
+                    ))}
+                </details>
+              )}
               <button
                 className="primary"
                 disabled={disabled}

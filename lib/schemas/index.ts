@@ -230,6 +230,7 @@ export const batch = z.object({
   id: text,
   items: z.array(
     discovery.shape.items.element.extend({
+      skipped: z.boolean().optional(),
       depth: z.enum(depths).optional(),
       minutes: z.number().positive().optional(),
     })

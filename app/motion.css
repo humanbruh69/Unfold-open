@@ -789,7 +789,7 @@
   gap: 6px;
   line-height: 1.25;
 }
-.lessonFoot > :first-child {
+.lessonFoot > button:first-of-type {
   justify-self: start;
 }
 .lessonFoot > :last-child {
@@ -857,5 +857,44 @@
   }
   .studyReader .lessonFoot a svg {
     display: none;
+  }
+}
+
+.passageTools {
+  position: absolute;
+  bottom: 100%;
+  inset-inline: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  user-select: none;
+}
+.lessonFoot .passageTools button {
+  color: inherit;
+  text-align: center;
+  padding: 4px;
+  font-size: 14px;
+}
+.passageTools button:hover,
+.passageTools button:focus-visible {
+  background: var(--accent);
+  color: var(--ink);
+}
+.stepQuote {
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+  font-size: 15px;
+}
+.stepQuote q {
+  display: block;
+  max-height: 8em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .passageTools {
+    grid-template-columns: 1fr 1fr;
   }
 }

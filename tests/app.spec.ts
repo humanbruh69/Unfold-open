@@ -63,7 +63,9 @@ async function setup(page: Page, fromHome = false) {
       })
     }
     const data =
-      oralFixture(body, () => examined++) ??
+      (body.includes('draw a connected network') && body.includes('one new block')
+        ? visualLesson.blocks[1]
+        : oralFixture(body, () => examined++)) ??
       (body.includes('Continue the completed lesson')
         ? {
             title: 'Adding pairs',
@@ -1384,5 +1386,80 @@ test('Continue lesson appends steps, preserves bookmarks and awards completion o
   await expect(page).toHaveURL(url)
   await page.goto('/app')
   await expect(page.locator('.passportStrip')).toContainText('1,000,400 neurons')
+  expect(errors).toEqual([])
+})
+
+test('Personalized discovery remembers skips and sends preferences only on request', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 760 })
+  const errors = await setup(page)
+  const posts: string[] = []
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().includes('streamGenerateContent'))
+      posts.push(r.postData() || '')
+  })
+  await page.goto('/discover')
+  await page.getByRole('switch', { name: 'Dynamic discovery' }).click()
+  await page.getByRole('button', { name: /Generate questions/ }).click()
+  const cards = page.locator('.discoveryItem')
+  await cards.first().getByText('+ Queue').click()
+  await cards.nth(1).getByText('Not interested').click()
+  await expect(cards).toHaveCount(5)
+  await page.reload()
+  await expect(cards).toHaveCount(5)
+  await page.getByText('Skipped this set (1)').click()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(cards).toHaveCount(6)
+  await cards.nth(2).getByText('Not interested').click()
+  await expect(cards).toHaveCount(5)
+  expect(posts).toHaveLength(1)
+  await page.getByRole('button', { name: 'Show me another set' }).click()
+  await expect(cards.first()).toContainText('Fresh 0')
+  expect(posts[1].replaceAll('\\', '')).toContain('"notInterested":["Curiosity 2"]')
+  expect(posts[1].replaceAll('\\', '')).toContain('"queued":["Curiosity 0"]')
+  expect(errors).toEqual([])
+})
+
+test('Selected passage offers four inline actions and a custom question', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 760 })
+  const errors = await setup(page)
+  const posts: string[] = []
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().includes('streamGenerateContent'))
+      posts.push(r.postData() || '')
+  })
+  await page.getByLabel('Topic', { exact: true }).fill('Parity')
+  await page.getByText('Generate lesson', { exact: true }).click()
+  const passage = page.locator('.standfirst')
+  const tools = page.getByRole('group', { name: 'Ask about selection' })
+  const select = async () => {
+    await passage.evaluate((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      window.getSelection()!.removeAllRanges()
+      window.getSelection()!.addRange(range)
+    })
+    await expect(tools).toBeInViewport()
+  }
+  await select()
+  await expect(tools.getByRole('button')).toHaveCount(4)
+  expect(posts).toHaveLength(1)
+  await tools.getByText('Why?').click()
+  await expect(page.locator('.response')).toContainText('Answered by tutor.')
+  expect(posts[1].replaceAll('\\', '')).toContain('"selectedPassage":"Parity in numbers."')
+  await select()
+  await tools.getByText('Show visually').click()
+  await expect(page.locator('.response').last()).toContainText('Trace the relationships.')
+  await select()
+  await page.getByRole('button', { name: 'Ask', exact: true }).click()
+  await expect(page.locator('.stepQuote')).toContainText('Parity in numbers.')
+  await page.getByLabel('Your question').fill('Does this work for zero?')
+  await page.getByRole('button', { name: 'Send question' }).click()
+  await expect(page.locator('.response')).toHaveCount(3)
+  expect(posts[3]).toContain('Does this work for zero?')
+  await page.getByText('Continue →').click()
+  await expect(tools).toHaveCount(0)
+  await expect(page.locator('.response')).toHaveCount(0)
   expect(errors).toEqual([])
 })
