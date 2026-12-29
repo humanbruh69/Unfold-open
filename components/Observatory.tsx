@@ -1,4 +1,5 @@
 'use client'
+import { Signal } from './Signal'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type Usage } from '@/lib/db'
@@ -73,6 +74,7 @@ export default function Observatory() {
       <h1>
         Observatory<i>.</i>
       </h1>
+      <Signal />
       {!lessons.length && (
         <p>
           Generate your first lesson to start tracking progress. Reading time alone never earns

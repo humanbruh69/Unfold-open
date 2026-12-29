@@ -10,9 +10,11 @@ import './desk.css'
 import './motion.css'
 import './studio.css'
 import './passport.css'
+import './signal.css'
 import './print.css'
 import { Shell } from '@/components/Shell'
 export const metadata = {
+  icons: { apple: '/mark?size=192' },
   title: 'UNFOLD. — More folds in your brain.',
   description:
     'No cheap dopamine hits. Bring a paper, build a lab and defend what you learned in five rounds of cross-questioning with your own Gemini key.',

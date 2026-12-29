@@ -1,4 +1,5 @@
 'use client'
+import { Install } from './Install'
 import { useState } from 'react'
 import { useApp, pref, defaults, themes, download } from '@/lib/store'
 import { model, paid } from '@/lib/ai/models'
@@ -13,6 +14,7 @@ export function Settings() {
       <h1>
         Settings<i>.</i>
       </h1>
+      <Install />
       <div className="columns">
         <section className="stack">
           <h2>Engine room</h2>

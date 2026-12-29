@@ -1,4 +1,5 @@
 'use client'
+import { useInstall } from './Install'
 import { useEffect, useState, type ReactNode } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import Link from 'next/link'
@@ -134,6 +135,7 @@ export function Drawer({
   )
 }
 export function Shell({ children }: { children: ReactNode }) {
+  useInstall()
   const path = usePathname(),
     { p, drawer } = useApp()
   useEffect(() => {

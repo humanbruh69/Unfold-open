@@ -1463,3 +1463,62 @@ test('Selected passage offers four inline actions and a custom question', async 
   await expect(page.locator('.response')).toHaveCount(0)
   expect(errors).toEqual([])
 })
+
+test('Engine visualizer switches scenes, pauses and minimizes without engine calls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const posts: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('generativelanguage')) posts.push(r.url())
+  })
+  await page.goto('/observatory')
+  const scene = page.locator('.signal')
+  await expect(scene).toBeVisible()
+  await page.getByLabel('Expand visualizer').click()
+  await page.getByLabel('Pause animation').click()
+  await expect(page.getByLabel('Play animation')).toBeVisible()
+  for (const name of ['Tunnel', 'Synapse', 'Spectrum']) {
+    const tab = page.getByRole('button', { name, exact: true })
+    await tab.click()
+    await expect(tab).toHaveAttribute('aria-pressed', 'true')
+    await expect
+      .poll(() => scene.locator('canvas').evaluate((el: HTMLCanvasElement) => el.width))
+      .toBeGreaterThan(300)
+    await scene.screenshot({ path: 'scratch/scope' + name + '.png' })
+  }
+  await page.getByLabel('Minimize visualizer').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(posts).toHaveLength(0)
+})
+
+test('Installed reader opens saved lessons after a cold offline launch', async ({
+  page,
+  context,
+}) => {
+  const errors = await setup(page)
+  await page.getByLabel('Topic', { exact: true }).fill('Parity')
+  await page.getByText('Generate lesson', { exact: true }).click()
+  await expect(page.getByText('Choose the even number.')).toBeVisible()
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+  const manifest = await (await page.request.get('/manifest.webmanifest')).json()
+  expect(manifest.display).toBe('standalone')
+  for (const icon of manifest.icons) {
+    const response = await page.request.get(icon.src)
+    expect(response.headers()['content-type']).toContain('image/png')
+    expect((await response.body()).readUInt32BE(16)).toBe(parseInt(icon.sizes))
+  }
+  await context.setOffline(true)
+  const cold = await context.newPage()
+  await cold.goto('/app')
+  await cold
+    .getByText(/Numbers in pairs/)
+    .first()
+    .click()
+  await expect(cold.getByText('Choose the even number.')).toBeVisible()
+  await cold.getByText('Continue →').click()
+  await expect(cold.getByText('Is four even?')).toBeVisible()
+  await cold.reload()
+  await expect(cold.getByText('Is four even?')).toBeVisible()
+  expect(errors).toEqual([])
+})

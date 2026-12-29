@@ -1,0 +1,156 @@
+dialog.scopeDialog.job {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(850px, 96vw);
+  max-width: none;
+  max-height: 96dvh;
+  border: 1px solid #48474a;
+  padding: 0;
+  background: #090a0d;
+  color: white;
+  overflow: auto;
+}
+dialog.scopeDialog::backdrop {
+  background: #030306dc;
+  backdrop-filter: blur(6px);
+}
+body:has(.scopeDialog[open]) {
+  overflow: hidden;
+}
+.signal {
+  --edge: #33343a;
+  background: #090a0d;
+  color: #f5f4ef;
+  width: 100%;
+  min-width: 0;
+  font:
+    500 12px/1.4 'IBM Plex Mono',
+    monospace;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--edge);
+}
+.signal button {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  min-height: 42px;
+  min-width: 42px;
+  padding: 6px;
+  background: none;
+  border: 0;
+}
+.signal button:hover,
+.signal button:focus-visible {
+  color: var(--beam);
+}
+.scopeHead,
+.scopeEnd {
+  display: flex;
+  align-items: center;
+  padding: 3px 10px 3px 15px;
+  gap: 4px;
+}
+.scopeHead b,
+.scopeEnd > span {
+  margin-right: auto;
+}
+.scopeHead b {
+  color: var(--beam);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.scopeStats,
+.scopeTabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-block: 1px solid var(--edge);
+}
+.scopeStats div {
+  padding: 10px 4px 10px clamp(6px, 1.5vw, 16px);
+  font-size: 10px;
+  text-transform: uppercase;
+  color: #a5a6af;
+  min-width: 0;
+}
+.scopeStats div + div,
+.scopeTabs button + button {
+  border-left: 1px solid var(--edge);
+}
+.scopeStats strong {
+  display: block;
+  color: white;
+  text-transform: none;
+  font:
+    600 clamp(12px, 3.4vw, 20px)/1.5 'Space Grotesk',
+    sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scopeScreen {
+  container-type: size;
+  isolation: isolate;
+  position: relative;
+  height: clamp(300px, 55dvh, 515px);
+  overflow: hidden;
+}
+.scopeDialog .scopeScreen {
+  container-type: size;
+  height: clamp(170px, calc(93dvh - 230px), 575px);
+}
+.scopeScreen canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.scopeScreen:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, #0002 0px, transparent 1px, transparent 4px);
+  pointer-events: none;
+}
+.scopeScreen span {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  letter-spacing: 0.09em;
+  font-size: 10px;
+  border: 1px solid #fff4;
+  padding: 4px 8px;
+  background: #08080bd9;
+  color: var(--beam);
+}
+.scopeScreen span + span {
+  top: auto;
+  left: auto;
+  bottom: 18px;
+  right: 12px;
+  color: #fff;
+}
+.scopeTabs {
+  grid-template-columns: repeat(3, 1fr);
+}
+.scopeTabs button[aria-pressed='true'],
+.scopeTabs button[aria-pressed='true']:hover {
+  background: var(--beam);
+  color: #080808;
+  font-weight: 700;
+}
+.scopeEnd {
+  min-height: 48px;
+  color: #d5d4dd;
+  font-size: 12px;
+}
+.signal .scopeEnd button {
+  padding-inline: 16px;
+  border: 1px solid #fff6;
+  min-height: 36px;
+}
+
+@container (height >= 330px) {
+  .scopeScreen span + span {
+    bottom: 98px;
+  }
+}

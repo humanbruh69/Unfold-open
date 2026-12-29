@@ -6,7 +6,7 @@ import { get, pref, openDrawer, useApp } from '@/lib/store'
 import type { Meta } from '@/lib/schemas'
 import { byId } from '@/lib/ai/models'
 import type { z } from 'zod'
-import { LoaderCircle } from 'lucide-react'
+import { Signal } from './Signal'
 type Task = (ctrl: AbortController, progress: (s: string) => void) => Promise<void>
 const verbs: Record<string, string[]> = {
   'cross-question': ['Checking the logic', 'Testing the argument', 'Sharpening the next question'],
@@ -113,11 +113,9 @@ export function useJob() {
     ask,
     busy: !!stage,
     status: stage ? (
-      <div className="job mono" role="status">
-        <LoaderCircle className="animate-spin" />
+      <Signal stage={stage} task={taskName} stop={() => controller.current?.abort()}>
         <EngineStatus stage={stage} task={taskName} />
-        <button onClick={() => controller.current?.abort()}>Stop</button>
-      </div>
+      </Signal>
     ) : error ? (
       <div className="error" role="alert">
         <strong>{error.message}</strong>
