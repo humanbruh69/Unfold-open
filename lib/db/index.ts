@@ -1,3 +1,4 @@
+import { localModel } from '../deck'
 import type { Session } from '../cross'
 import type { Source } from '../sources'
 export type DocumentRecord = Source & { id: string }
@@ -111,7 +112,7 @@ export async function completeLesson(id: string) {
 export async function saveStudy(s: Study) {
   await db.transaction('rw', db.lessons, db.cards, db.queue, async () => {
     await db.lessons.put(s)
-    await db.queue.delete(s.topic)
+    if (s.generationMeta.modelId !== localModel) await db.queue.delete(s.topic)
     for (const b of s.blocks) {
       const result = review.safeParse(b)
       if (result.success) await db.cards.put(schedule(result.data, s.id, s.generationMeta))

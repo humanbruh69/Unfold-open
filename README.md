@@ -8,6 +8,7 @@
 </p>
 
 <p align="center">
+  <a href="https://unfold-open-source.vercel.app/app"><strong>Open&nbsp;UNFOLD</strong></a> &nbsp; · &nbsp;
   <a href="#run-locally"><strong>Run&nbsp;locally</strong></a> &nbsp; · &nbsp;
   <a href="#deploy-on-vercel"><strong>Deploy</strong></a> &nbsp; · &nbsp;
   <a href="docs/guide.md"><strong>Field&nbsp;guide</strong></a>
@@ -28,6 +29,19 @@
 3. **Defend your take.** In the lesson, choose **⋯ → Cross-question me**. You get five rounds. A solid answer earns a harder question. A gap gets a follow-up. Come back later to see where your explanation changed.
 
 **All five previews work without a key.** Try Curve lab, Free fall, Wave explorer, Coordinate geometry or Carbon in 3D. Generating a lesson, building a custom lab and cross-questioning use your own Gemini key.
+
+## Study without an engine
+
+Open [Make flashcards](https://unfold-open-source.vercel.app/learn/cards) and write both sides, or paste a list from your notes. Use one pair per line. A tab between spreadsheet columns works too.
+
+```text
+Capital of Kenya :: Nairobi
+Capital of Ghana :: Accra
+```
+
+Check the imported cards, name the set and choose **Save & study**. Turn a card over to compare your answer. **Practice again** brings it back in ten minutes. **Got it** uses your review intervals. The set lives in **Library**, and **Recall** shows cards when they're due.
+
+**Settings → Install UNFOLD & read offline** shows whether the offline reader is ready. Saved lessons and flashcards stay on this device. Export a backup before clearing browser data.
 
 ## Run locally
 
@@ -57,7 +71,7 @@ Each visitor supplies their own key in the browser. **Keep API keys out of the r
 | If you want to… | Open | Try this |
 | --- | --- | --- |
 | Pick up where you left off | **Learn** | Choose **Continue learning** to return to your saved step. Use **Ask** for a follow-up as you read. |
-| Plan your session | **Workspace** | Check due cards, queued questions and saved labs. |
+| Plan your session | **Workspace** | Check the last seven days, review due cards, and open queued questions or labs. |
 | Follow an unexpected question | **Discover** | Browse six starter questions for free or turn on **Dynamic discovery** and request a fresh set from Gemini. |
 | Find saved work | **Library** | Search once and switch between Lessons, Labs and Sources. The numbers show how many matches are in each tab. |
 | Work from your own reading | **Library → Sources** | Save a PDF, EPUB, DOCX, Markdown file or plain text. Attach up to three sources at once. |
@@ -67,7 +81,7 @@ Each visitor supplies their own key in the browser. **Keep API keys out of the r
 | Check what stuck | **Recall** | Review the cards due today, then revisit the lesson behind a missed answer. |
 | Track your streak | **Passport** | Start with one million fictional neurons and earn more as you study. |
 
-**Shortcut** · Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to jump to a lesson, lab, theme or page.
+**Shortcut** · Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to search notes, jump to a matching lesson step, find a saved lab or source by name, or change your theme.
 
 ## Privacy and backups
 

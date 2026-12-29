@@ -26,7 +26,7 @@ const steps = [
 const questions = [
   [
     'How do I start the engine?',
-    'All five pre-made previews and your saved labs work without a key. You can also reopen saved lessons and review cards. Add your Gemini API key to create labs and lessons, ask follow-up questions or get new challenges.',
+    'Make flashcards from your notes or try all five lab previews without a key. You can also reopen saved lessons and review cards. Add your Gemini API key to generate labs and lessons, ask follow-up questions or get new challenges.',
   ],
   [
     'Where is my progress saved?',

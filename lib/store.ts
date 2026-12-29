@@ -33,6 +33,8 @@ export const useApp = create<{
   models: Record<string, { input?: number; output?: number }>
   notice: string
   adaptive: Level
+  lessonDraft: string
+  cardDraft: { title: string; cards: import('./deck').Pair[]; paste: string }
   labDraft: string
   ready: boolean
 }>(() => ({
@@ -43,6 +45,8 @@ export const useApp = create<{
   models: {},
   notice: '',
   adaptive: 'medium',
+  lessonDraft: '',
+  cardDraft: { title: '', cards: [{ front: '', back: '' }], paste: '' },
   labDraft: '',
   ready: false,
 }))

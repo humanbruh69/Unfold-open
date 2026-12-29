@@ -31,14 +31,14 @@ import { db } from '@/lib/db'
 import { Badge, EngineControls, KeyCenter, Locked } from './Models'
 const pages = [
   ['Workspace', '/app', LayoutDashboard],
-  ['Learn', '/learn', BookOpen],
   ['Discover', '/discover', Compass],
+  ['Learn', '/learn', BookOpen],
   ['Lab', '/lab', FlaskConical],
   ['Library', '/library', Library],
+  ['Recall', '/recall', Layers],
   ['Cross-questioning', '/cross', MessagesSquare],
   ['Passport', '/passport', BookUser],
   ['Atlas', '/atlas', Orbit],
-  ['Recall', '/recall', Layers],
   ['Observatory', '/observatory', ChartNoAxesCombined],
   ['Settings', '/settings', Settings],
 ] as const
@@ -66,6 +66,7 @@ function Navigation({ path }: { path: string }) {
       {pages.map(([label, href, Icon], i) => (
         <div key={href}>
           {i === 4 && <div className="mono groupName">My learning</div>}
+          {i === 7 && <div className="mono groupName">Progress</div>}
           <Link
             href={href}
             aria-current={path.split('/')[1] === href.slice(1) ? 'page' : undefined}
@@ -212,7 +213,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </main>
           </div>
           <nav className="phoneDock" aria-label="Quick navigation">
-            {[pages[0], pages[2], pages[1], pages[3], pages[4]].map(([label, href, Icon]) => (
+            {pages.slice(0, 5).map(([label, href, Icon]) => (
               <Link
                 key={href}
                 href={href}

@@ -49,7 +49,29 @@ export function PassportStrip() {
       <BrainCircuit size={25} />
       <span>Passport</span>
       <strong>{score ? format(score.balance) : '…'} neurons</strong>
-      <span className="mono">{score?.streak ?? 0}-day streak</span>
+      <span className="mono weekStrip">
+        <span>{score?.streak ?? 0}-day streak</span>
+        {score && (
+          <span className="weekDays" aria-label="Last seven days">
+            {Array.from({ length: 7 }, (_, i) => {
+              const day = score.today - 6 + i
+              const active = score.entries.some((e) => e.day === day && e.daily > 0)
+              const label = dayLabel(day) + (active ? ' · Studied' : ' · No activity')
+              return (
+                <span
+                  key={day}
+                  title={label}
+                  aria-label={label}
+                  data-active={active}
+                  data-today={i === 6}
+                >
+                  {dayLabel(day, { weekday: 'narrow' })}
+                </span>
+              )
+            })}
+          </span>
+        )}
+      </span>
       <ArrowUpRight size={18} />
     </Link>
   )

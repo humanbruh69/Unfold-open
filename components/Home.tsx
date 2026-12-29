@@ -12,6 +12,7 @@ import { connected } from '@/lib/ai/models'
 import { depthPlans, savedDepth, type Depth } from '@/lib/depth'
 import { lessonPlan } from '@/lib/ai/presentation'
 import { generated, type Study } from '@/lib/schemas'
+import { DeckLink } from './Deck'
 import { Engraving } from './Engraving'
 import { Modes } from './Models'
 import { useJob, Tag } from './Job'
@@ -21,6 +22,7 @@ export function useLaunch() {
   function launch(
     topic: string,
     options: {
+      clearDraft?: boolean
       attachments?: ReturnType<typeof useSources>['selected']
       depth?: Depth
       difficulty?: string
@@ -70,6 +72,7 @@ export function useLaunch() {
           generationMeta,
         })
         await saveStudy(item)
+        if (options.clearDraft && get().lessonDraft === topic) set({ lessonDraft: '' })
         router.push('/learn/' + item.id)
       }
     )
@@ -90,9 +93,15 @@ function Matches({ items, query }: { items: Study[]; query: string }) {
     ))
 }
 export function Composer({ initial = '', source }: { initial?: string; source?: string }) {
-  const { tier, ready } = useApp()
+  const { tier, ready, lessonDraft } = useApp()
   const ok = connected(tier)
-  const [query, type] = useState(initial)
+  const [draft, write] = useState(initial)
+  const plain = !initial && !source
+  const query = plain ? lessonDraft : draft
+  function type(value: string) {
+    if (plain) set({ lessonDraft: value })
+    else write(value)
+  }
   const lessons = useLiveQuery(() => db.lessons.orderBy('viewed').reverse().toArray()) ?? []
   const recent = lessons.find((l) => !l.completed)
   const saved = useLiveQuery(
@@ -115,6 +124,7 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
     if (!ok) openDrawer('key')
     else if (query.trim())
       job.launch(query, {
+        clearDraft: plain,
         attachments: sources.selected,
         depth: queuedDepth,
         difficulty: queued?.difficulty,
@@ -134,6 +144,11 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
             </small>
           </span>
           <ArrowRight size={21} />
+          <span
+            className="resumeTrack"
+            aria-hidden="true"
+            style={{ width: ((recent.position + 1) / recent.blocks.length) * 100 + '%' }}
+          />
         </Link>
       )}
       <form
@@ -143,18 +158,25 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
           submit()
         }}
       >
-        <label htmlFor="lessonTopic">What do you want to learn?</label>
+        <div className="between topicHead">
+          <label htmlFor="lessonTopic">What do you want to learn?</label>
+          {query && (
+            <button type="button" disabled={busy} onClick={() => type('')}>
+              Clear
+            </button>
+          )}
+        </div>
         <textarea
           id="lessonTopic"
           value={query}
           onChange={(e) => type(e.target.value)}
-          placeholder="What keeps you up at 2 AM? Ask a question or name a topic…"
+          placeholder="Why does time slow down near a black hole?"
           aria-label="Topic"
           required={ok}
           maxLength={1500}
           disabled={job.busy}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing) {
               e.preventDefault()
               submit()
             }
@@ -190,9 +212,7 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
             >
               Turn this question into a lab <ArrowUpRight size={15} />
             </Link>
-          ) : !ok ? (
-            <small>Add an engine when you’re ready to generate.</small>
-          ) : (
+          ) : !ok ? null : (
             <Link href="/discover">Find a question in Discover →</Link>
           )}
           <button className="primary" disabled={busy || (ok && !query.trim())}>
@@ -203,6 +223,7 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
         {query.trim() && <Matches items={lessons} query={query} />}
       </form>
       {job.status}
+      {!query && !source && <DeckLink />}
     </>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { db, uid } from '@/lib/db'
 import { useApp, pref } from '@/lib/store'
 import { connected } from '@/lib/ai/models'
@@ -10,6 +10,7 @@ import { dedupe, discovery } from '@/lib/schemas'
 import { ArrowUpRight, RefreshCw } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { Engraving } from './Engraving'
+import { localModel } from '@/lib/deck'
 import { useLaunch } from './Home'
 const seeds = [
   ['Physics', 'Why do objects fall together in a vacuum?'],
@@ -73,8 +74,12 @@ export function Empty({ children }: { children: React.ReactNode }) {
 }
 export function Queue() {
   const queue = useLiveQuery(() => db.queue.toArray()) ?? []
+  const loaded = !!queue.length
+  useEffect(() => {
+    if (loaded && location.hash === '#queue') document.getElementById('queue')?.scrollIntoView()
+  }, [loaded])
   return queue.length ? (
-    <section>
+    <section id="queue">
       <h2>Curiosity queue</h2>
       {queue.map((q) => (
         <div className="listItem" key={q.title}>
@@ -102,11 +107,19 @@ export function Discover() {
     } = useApp(),
     ok = connected(tier),
     job = useLaunch()
-  const lessons = useLiveQuery(() => db.lessons.orderBy('viewed').reverse().toArray()) ?? [],
+  const lessons =
+      useLiveQuery(() =>
+        db.lessons
+          .orderBy('viewed')
+          .reverse()
+          .filter((l) => l.generationMeta.modelId !== localModel)
+          .toArray()
+      ) ?? [],
     queue = useLiveQuery(() => db.queue.toArray()) ?? []
   const batches = useLiveQuery(() => db.batches.toArray()) ?? []
   const ordered = batches.slice().sort((a, b) => a.meta.createdAt - b.meta.createdAt)
   const batch = ordered.at(-1)
+  const queued = new Set(queue.map((item) => item.title))
   const results = useRef<HTMLHeadingElement>(null)
   const [repeated, setRepeated] = useState(false)
   const disabled = !ready || tier === 'validating' || job.busy
@@ -304,18 +317,22 @@ export function Discover() {
                         Generate lesson →
                       </button>
                       <button
+                        aria-pressed={queued.has(x.title)}
+                        title={queued.has(x.title) ? 'Remove from queue' : 'Save for later'}
                         onClick={() =>
-                          db.queue.put({
-                            title: x.title,
-                            depth: savedDepth(x),
-                            difficulty: x.difficulty,
-                            meta: batch.meta,
-                          })
+                          queued.has(x.title)
+                            ? db.queue.delete(x.title)
+                            : db.queue.put({
+                                title: x.title,
+                                depth: savedDepth(x),
+                                difficulty: x.difficulty,
+                                meta: batch.meta,
+                              })
                         }
                       >
-                        {queue.some((q) => q.title === x.title) ? 'Queued ✓' : '+ Queue'}
+                        {queued.has(x.title) ? 'Queued ✓' : '+ Queue'}
                       </button>
-                      {!queue.some((q) => q.title === x.title) && (
+                      {!queued.has(x.title) && (
                         <button disabled={job.busy} onClick={() => markSkipped(x.title, true)}>
                           Not interested
                         </button>

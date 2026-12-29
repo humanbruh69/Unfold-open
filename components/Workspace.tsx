@@ -4,6 +4,8 @@ import { Sources, useSources } from './Sources'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { localModel } from '@/lib/deck'
 import {
   ArrowUpRight,
   Bookmark,
@@ -16,7 +18,8 @@ import {
   Check,
   ArrowLeft,
 } from 'lucide-react'
-import { db, uid, schedule, completeLesson } from '@/lib/db'
+import { TurnCard } from './TurnCard'
+import { db, uid, schedule, completeLesson, grade } from '@/lib/db'
 import { type Study, type Block, review } from '@/lib/schemas'
 import { useApp, pref, set, get } from '@/lib/store'
 import { adaptiveLevel, type Result } from '@/lib/progress'
@@ -100,6 +103,15 @@ function Reader({ s }: { s: Study }) {
     [side, panel] = useState(''),
     [message, type] = useState(''),
     [left, outline] = useState(false)
+  const params = useSearchParams()
+  useEffect(() => {
+    if (params.get('notes') === '1') {
+      panel('Notes')
+      const url = new URL(location.href)
+      url.searchParams.delete('notes')
+      history.replaceState(null, '', url)
+    }
+  }, [params])
   const [notes, write] = useState(s.notes),
     streak = useRef(0)
   const sources = useSources(message)
@@ -137,6 +149,7 @@ function Reader({ s }: { s: Study }) {
       document.getElementById('rabbit')?.focus()
     }
   }, [s.completed])
+  const personal = s.generationMeta.modelId === localModel
   const section = s.sections.filter((x) => x.start <= i).at(-1)!
   function patch(changes: Partial<Study>) {
     void db.lessons.update(s.id, changes)
@@ -256,30 +269,47 @@ function Reader({ s }: { s: Study }) {
       <h3>{s.title}</h3>
       <Tag meta={s.generationMeta} />
       <progress value={s.completed ? s.blocks.length : i} max={s.blocks.length} />
-      {s.sections.map((x) => (
-        <button
-          key={x.start}
-          className={x === section ? 'active' : ''}
-          disabled={job.busy}
-          onClick={() => goto(x.start)}
-        >
-          {x.title}
-        </button>
-      ))}
-      <details className="lessonOptions">
-        <summary>Teaching style</summary>
-        <Modes showDepth={false} />
-      </details>
-      {p.learning !==
-        (s.adaptations?.at(-1)?.meta.learningMode ?? s.generationMeta.learningMode) && (
-        <button className="outline" disabled={job.busy} onClick={() => adapt()}>
-          Adapt upcoming blocks
-        </button>
+      {!personal &&
+        s.sections.map((x) => (
+          <button
+            key={x.start}
+            className={x === section ? 'active' : ''}
+            disabled={job.busy}
+            onClick={() => goto(x.start)}
+          >
+            {x.title}
+          </button>
+        ))}
+      {personal ? (
+        s.blocks.map((card, n) => (
+          <button
+            type="button"
+            disabled={job.busy}
+            key={n}
+            className={i === n ? 'active' : ''}
+            onClick={() => goto(n)}
+          >
+            {n + 1}. {card.text.slice(0, 70)}
+          </button>
+        ))
+      ) : (
+        <>
+          <details className="lessonOptions">
+            <summary>Teaching style</summary>
+            <Modes showDepth={false} />
+          </details>
+          {p.learning !==
+            (s.adaptations?.at(-1)?.meta.learningMode ?? s.generationMeta.learningMode) && (
+            <button className="outline" disabled={job.busy} onClick={() => adapt()}>
+              Adapt upcoming blocks
+            </button>
+          )}
+          <details>
+            <summary>Objectives & prerequisites</summary>
+            {[...s.objectives, ...s.prerequisites].join(' · ')}
+          </details>
+        </>
       )}
-      <details>
-        <summary>Objectives & prerequisites</summary>
-        {[...s.objectives, ...s.prerequisites].join(' · ')}
-      </details>
       <Link href="/library">Library →</Link>
     </div>
   )
@@ -457,22 +487,56 @@ function Reader({ s }: { s: Study }) {
       </details>
     </div>
   )
-  const render = (x: typeof b, id: string) => (
-    <Render
-      key={id}
-      b={x}
-      prior={s.results[id]}
-      save={(r) => {
-        void db.lessons
-          .where('id')
-          .equals(s.id)
-          .modify((l) => {
-            l.results[id] = r
+  const render = (x: typeof b, id: string) =>
+    personal && x.type === 'flashcard' && id === String(i) ? (
+      <TurnCard
+        key={id}
+        card={x}
+        marked={s.results[id]?.correct}
+        onRate={async (correct) => {
+          const first = await db.transaction('rw', db.lessons, db.cards, async () => {
+            const current = await db.lessons.get(s.id)
+            if (!current || current.results[id]?.correct !== undefined) return false
+            const card = await db.cards
+              .where('lessonId')
+              .equals(s.id)
+              .filter(
+                (c) =>
+                  c.meta.modelId === localModel &&
+                  c.card.type === 'flashcard' &&
+                  c.card.text === x.text &&
+                  c.card.answer === x.answer &&
+                  !c.last
+              )
+              .first()
+            if (card) await db.cards.put(grade(card, correct, 0, 3, p.intervals))
+            await db.lessons.update(s.id, {
+              results: {
+                ...current.results,
+                [id]: { correct, hints: 0, misses: Number(!correct) },
+              },
+            })
+            return true
           })
-      }}
-      record={record}
-    />
-  )
+          if (first) record({ correct, hints: 0, misses: Number(!correct) }, 3)
+        }}
+      />
+    ) : (
+      <Render
+        key={id}
+        b={x}
+        prior={s.results[id]}
+        save={(r) => {
+          void db.lessons
+            .where('id')
+            .equals(s.id)
+            .modify((l) => {
+              l.results[id] = r
+            })
+        }}
+        record={record}
+      />
+    )
   return (
     <div className={p.focus ? 'page studyReader focused' : 'page studyReader'}>
       <div className="between studyToolbar">
@@ -535,7 +599,8 @@ function Reader({ s }: { s: Study }) {
         <div className="stack reading" key={i} ref={reading}>
           <div className="stepHeading">
             <div className="mono stepLabel" aria-live="polite">
-              Step {i + 1} / {s.blocks.length} · {section.title} · {b.type.replaceAll('_', ' ')}
+              {personal ? 'Card' : 'Step'} {i + 1} / {s.blocks.length} ·{' '}
+              {personal ? s.title : section.title + ' · ' + b.type.replaceAll('_', ' ')}
             </div>
             <button
               title="Bookmark step"
@@ -546,7 +611,7 @@ function Reader({ s }: { s: Study }) {
               <Bookmark size={20} fill={s.bookmarks.includes(i) ? 'var(--accent)' : 'none'} />
             </button>
           </div>
-          {i === 0 && (
+          {i === 0 && !personal && (
             <>
               <h2>{s.title}</h2>
               <p className="standfirst">
@@ -637,11 +702,31 @@ function Reader({ s }: { s: Study }) {
                   void completeLesson(s.id)
                 }}
               >
-                Complete lesson
+                {personal ? 'Finish set' : 'Complete lesson'}
               </button>
             )}
           </div>
-          {s.completed && i === s.blocks.length - 1 && <RabbitHole lesson={s} />}
+          {s.completed &&
+            i === s.blocks.length - 1 &&
+            (personal ? (
+              <section id="rabbit" className="rabbitPanel stack" tabIndex={-1}>
+                <h2>
+                  Set complete<i>.</i>
+                </h2>
+                <p>
+                  You recalled {s.blocks.filter((_, n) => s.results[n]?.correct).length} of{' '}
+                  {s.blocks.length} on your first pass. Unrated cards stay due in Recall.
+                </p>
+                <div className="row">
+                  <button className="outline" onClick={() => goto(0)}>
+                    Back to first card
+                  </button>
+                  <Link href="/learn/cards">Make another set →</Link>
+                </div>
+              </section>
+            ) : (
+              <RabbitHole lesson={s} />
+            ))}
         </div>
       </div>
       {side && (

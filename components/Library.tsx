@@ -6,6 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Archive, ArrowRight, ArrowUpRight, Search, SlidersHorizontal } from 'lucide-react'
 import { z } from 'zod'
 import { db, backup, markdown, restore, schedule } from '@/lib/db'
+import { findStudy } from '@/lib/findStudy'
 import { documentIndex } from '@/lib/documents'
 import { download } from '@/lib/store'
 import { review, type Meta, type Card, type Study } from '@/lib/schemas'
@@ -162,16 +163,7 @@ export function Library() {
   const matches = (text: string) => text.toLowerCase().includes(needle)
   const groups = Array.from(new Set(lessons?.map((s) => s.collection).filter(Boolean)))
   const group = groups.includes(collection) ? collection : ''
-  const list = lessons?.filter(
-    (s) =>
-      (!group || s.collection === group) &&
-      (!needle ||
-        matches(
-          [s.title, s.topic, s.notes, s.subject, s.collection, ...s.saved, ...s.highlights].join(
-            ' '
-          )
-        ))
-  )
+  const list = lessons?.filter((s) => (!group || s.collection === group) && findStudy(s, needle))
   if (sort === 'Title') list?.sort((a, b) => a.title.localeCompare(b.title))
   const matchingLabs = needle ? labs?.filter((l) => matches(l.design.title + ' ' + l.prompt)) : labs
   const matchingDocs = needle ? docs?.filter((doc) => matches(doc.name)) : docs

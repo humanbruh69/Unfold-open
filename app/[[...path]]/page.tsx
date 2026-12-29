@@ -1,3 +1,4 @@
+import Deck from '@/components/Deck'
 import { Library } from '@/components/Library'
 import { Cross } from '@/components/Cross'
 import Link from 'next/link'
@@ -64,6 +65,7 @@ export default async function Page({
     case 'atlas':
       return <Atlas />
     case 'learn':
+      if (id === 'cards') return <Deck />
       return id ? (
         <Workspace id={id} />
       ) : (

@@ -4,6 +4,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useRef, useState, useEffect } from 'react'
 import { Search, CornerDownLeft, X } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { documentIndex } from '@/lib/documents'
+import { findStudy } from '@/lib/findStudy'
 import { db } from '@/lib/db'
 import { openDrawer, pref, themes, useApp } from '@/lib/store'
 export default function Palette() {
@@ -16,11 +18,20 @@ export default function Palette() {
   const focus = useApp((s) => s.p.focus)
   const lessons =
     useLiveQuery(() => (open ? db.lessons.orderBy('viewed').reverse().toArray() : []), [open]) ?? []
+  const shelf = useLiveQuery(async () => {
+    if (!open) return null
+    const [labs, docs, queue] = await Promise.all([
+      db.labs.orderBy('updated').reverse().toArray(),
+      documentIndex(),
+      db.queue.toArray(),
+    ])
+    return { labs, docs, queue }
+  }, [open])
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        if (!open && document.querySelector('[role=dialog]')) return
+        if (!open && document.querySelector('[role=dialog], dialog[open]')) return
         toggle(!open)
         point(0)
         type('')
@@ -37,6 +48,7 @@ export default function Palette() {
     group,
     run: () => router.push(href),
   })
+  const needle = q.trim().toLowerCase()
   const commands = [
     ...[
       'Workspace',
@@ -53,6 +65,7 @@ export default function Palette() {
     ].map((s) =>
       jump(s, s === 'Homepage' ? '/' : s === 'Workspace' ? '/app' : '/' + s.toLowerCase())
     ),
+    jump('Make flashcards', '/learn/cards', 'Create'),
     jump('Saved labs', '/library?tab=labs', 'Library'),
     jump('Sources', '/library?tab=sources', 'Library'),
     jump('Cross-questioning', '/cross'),
@@ -67,7 +80,7 @@ export default function Palette() {
     ].map(([name, id]) => jump(name, '/lab/' + id, 'Experiment')),
     { label: 'Engine key', group: 'Settings', run: () => openDrawer('key') },
     { label: 'Switch engine', group: 'Settings', run: () => openDrawer('models') },
-    ...(path.startsWith('/learn/')
+    ...(path.startsWith('/learn/') && path !== '/learn/cards'
       ? [
           {
             label: focus ? 'Exit focus mode' : 'Focus mode',
@@ -77,8 +90,49 @@ export default function Palette() {
         ]
       : []),
     ...themes.map((theme) => ({ label: theme, group: 'Theme', run: () => pref({ theme }) })),
-    ...lessons.map((l) => jump(l.title, '/learn/' + l.id, 'Saved lesson')),
-  ].filter((c) => (c.label + ' ' + c.group).toLowerCase().includes(q.trim().toLowerCase()))
+  ].filter((c) => (c.label + ' ' + c.group).toLowerCase().includes(needle))
+  const matches = lessons.flatMap((l) => {
+    const result = findStudy(l, needle)
+    if (!result) return []
+    const url = '/learn/' + l.id
+    return [
+      {
+        label: l.title,
+        group: result.group,
+        run: async () => {
+          if (result.step !== undefined) {
+            await db.lessons.update(l.id, { position: result.step })
+            window.scrollTo({ top: 0, behavior: 'instant' })
+          }
+          router.push(result.group === 'Notes' ? url + '?notes=1' : url)
+        },
+      },
+    ]
+  })
+  if (needle) {
+    commands.unshift(...matches.slice(0, 12))
+    if (shelf) {
+      const has = (value: string) => value.toLowerCase().includes(needle)
+      commands.push(
+        ...shelf.labs
+          .filter((l) => has(l.design.title) || has(l.prompt))
+          .slice(0, 8)
+          .map((l) => jump(l.design.title, '/lab/' + l.id, 'Saved lab')),
+        ...shelf.docs
+          .filter((d) => has(d.name))
+          .slice(0, 8)
+          .map((d) =>
+            jump(d.name, '/library?tab=sources&source=' + encodeURIComponent(d.id), 'Source')
+          ),
+        ...shelf.queue
+          .filter((item) => has(item.title))
+          .slice(0, 8)
+          .map((item) =>
+            jump(item.title, '/learn?topic=' + encodeURIComponent(item.title), 'Queue')
+          )
+      )
+    }
+  } else commands.unshift(...matches.slice(0, 3))
   if (q.trim())
     commands.push(
       jump(
@@ -117,7 +171,7 @@ export default function Palette() {
             <Search size={20} />
             <input
               aria-label="Search commands"
-              placeholder="Find a page, lesson or theme…"
+              placeholder="Search lessons, notes, labs, sources…"
               autoComplete="off"
               maxLength={250}
               value={q}

@@ -6,6 +6,7 @@ import { get, pref, openDrawer, useApp } from '@/lib/store'
 import type { Meta } from '@/lib/schemas'
 import { byId } from '@/lib/ai/models'
 import type { z } from 'zod'
+import { localModel } from '@/lib/deck'
 import { Signal } from './Signal'
 type Task = (ctrl: AbortController, progress: (s: string) => void) => Promise<void>
 const verbs: Record<string, string[]> = {
@@ -171,6 +172,8 @@ export function useJob() {
 }
 export function Tag({ meta: m }: { meta: Meta }) {
   const show = useApp((s) => s.p.thoughts)
+  if (m.modelId === localModel)
+    return <div className="tag mono">Your flashcards · On this device</div>
   const info = byId(m.modelId)
   return (
     <div className="tag mono">

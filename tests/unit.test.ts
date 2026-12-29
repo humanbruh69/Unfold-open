@@ -497,3 +497,46 @@ it('maps legacy time preferences and gives an explicit depth priority', () => {
   expect(savedDepth({ depth: 'Quick', minutes: 60 })).toBe('Quick')
   expect(savedDepth({})).toBeUndefined()
 })
+
+import { createDeck, parsePairs, localModel } from '../lib/deck'
+import { findStudy } from '../lib/findStudy'
+describe('Personal flashcards', () => {
+  const id = '12345678-1234-4a78-8abc-123456789012'
+  it('imports tab-separated and written notes and identifies invalid line numbers', () => {
+    const parsed = parsePairs(
+      'When?\t10:30\r\n\nCafé :: coffee\nΩ: ohm\ninvalid\n:blank\nTime — 20:00'
+    )
+    expect(parsed.cards).toEqual([
+      { front: 'When?', back: '10:30' },
+      { front: 'Café', back: 'coffee' },
+      { front: 'Ω', back: 'ohm' },
+      { front: 'Time', back: '20:00' },
+    ])
+    expect(parsed.invalid).toEqual([5, 6])
+  })
+  it('uses the existing backup and search format and keeps local provenance', () => {
+    const deck = createDeck(
+      id,
+      'Cells',
+      parsePairs('Ribosome: Protein assembly\nNucleus: DNA').cards,
+      10
+    )
+    expect(deck.generationMeta.modelId).toBe(localModel)
+    expect(findStudy(deck, 'dna')?.step).toBe(1)
+    expect(findStudy({ ...deck, notes: 'check notes' }, 'check')?.group).toBe('Notes')
+    expect(findStudy(deck, 'missing')).toBeNull()
+    expect(
+      archive.parse({
+        version: 1,
+        lessons: [deck],
+        cards: [],
+        queue: [],
+        events: [],
+        edges: [],
+        batches: [],
+        labs: [],
+      }).lessons[0]
+    ).toEqual(deck)
+    expect(() => createDeck(id, 'Empty', [], 1)).toThrow()
+  })
+})

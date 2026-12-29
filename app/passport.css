@@ -303,3 +303,64 @@
     padding-right: 8px;
   }
 }
+.weekStrip,
+.weekDays {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.weekDays {
+  gap: 4px;
+}
+.weekDays span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 25px;
+  font-size: 10px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+}
+.weekDays [data-active='true'] {
+  background: var(--accent);
+  color: var(--button);
+}
+.weekDays [data-today='true'] {
+  border: 1px solid var(--ink);
+}
+@media (max-width: 760px) {
+  .weekStrip {
+    flex-direction: column;
+    gap: 5px;
+    align-items: end;
+  }
+  .weekDays {
+    gap: 2px;
+  }
+  .weekDays span {
+    width: 18px;
+    height: 21px;
+  }
+  .dashboard .passportStrip {
+    padding-block: 12px;
+  }
+  .dashboard .passportStrip strong {
+    font-size: 11px;
+  }
+}
+@media (max-width: 365px) {
+  .weekDays span {
+    width: 15px;
+    height: 18px;
+    font-size: 9px;
+  }
+  .dashboard .passportStrip {
+    gap: 2px 6px;
+  }
+  .dashboard .passportStrip > svg:first-child {
+    width: 20px;
+  }
+  .dashboard .passportStrip strong {
+    font-size: 10px;
+  }
+}

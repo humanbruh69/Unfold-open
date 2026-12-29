@@ -224,7 +224,7 @@ footer.wrap span {
 }
 .deskLinks a {
   gap: 13px;
-  padding: 12px 14px;
+  padding: 10px 14px;
   font-size: 15px;
   font-weight: 520;
   letter-spacing: -0.015em;
@@ -247,7 +247,7 @@ footer.wrap span {
 .groupName {
   font-size: 10px;
   color: var(--muted);
-  padding: 30px 14px 10px;
+  padding: 17px 14px 6px;
   letter-spacing: 0.1em;
 }
 .deskLinks div:last-of-type {
@@ -305,71 +305,198 @@ footer.wrap span {
   font-size: clamp(32px, 3vw, 44px);
 }
 .dashboard.page {
-  gap: 38px;
+  gap: 26px;
 }
 .deskTitle span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
+  letter-spacing: 0.06em;
 }
 .startLesson {
   display: flex;
   position: relative;
-  gap: clamp(16px, 3vw, 48px);
-  align-items: center;
-  justify-content: space-between;
   isolation: isolate;
-  padding: clamp(24px, 3vw, 48px);
-  background: var(--accent);
+  align-items: center;
+  background-color: var(--accent);
   color: var(--button);
-  border: 1px solid;
   overflow: hidden;
-}
-.startLesson:hover {
-  text-decoration: none;
+  min-height: clamp(214px, 19vw, 278px);
+  padding: clamp(23px, 2.6vw, 40px);
+  border: 1px solid var(--ink);
   box-shadow: 4px 4px var(--ink);
 }
-.startLesson span {
-  max-width: 13em;
-  font: 700 clamp(34px, 4vw, 64px)/1 'Space Grotesk';
-  letter-spacing: -0.065em;
-  text-wrap: balance;
+.startLesson:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: radial-gradient(currentColor 0.8px, transparent 0.9px);
+  background-size: 13px 13px;
+  opacity: 0.32;
+  mask-image: linear-gradient(to right, transparent 35%, black 85%);
 }
-.startArrow {
-  padding: 12px;
-  width: clamp(54px, 5.6vw, 84px);
-  height: auto;
-  border-radius: 50%;
-  background: var(--button);
-  color: var(--accent);
-  stroke-width: 1.7;
+.startLesson:hover,
+.deskFeature:hover,
+.deckLink:hover {
+  text-decoration: none;
+}
+.deskLead {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  width: 59%;
+}
+.deskLead .mono {
+  font-size: 11px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.deskLead .mono:before {
+  content: '';
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+}
+.deskLead > span {
+  font: 700 clamp(36px, 4vw, 64px)/0.99 'Space Grotesk';
+  letter-spacing: -0.067em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  padding-bottom: 0.055em;
+}
+.deskLead b {
+  font-size: 15px;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  border-bottom: 1.5px solid;
+  padding-bottom: 3px;
+}
+.deskLead b svg {
+  transition: transform 0.2s;
+}
+.startLesson:hover b svg {
+  transform: translateX(5px);
 }
 .startMark {
-  position: relative;
-  flex: none;
-  width: clamp(176px, 22vw, 320px);
+  position: absolute;
+  z-index: -1;
+  right: 0%;
+  width: 42%;
+  height: 100%;
   display: grid;
   place-items: center;
 }
 .startMark .spiral {
   position: absolute;
-  z-index: -1;
-  width: 125%;
+  width: 111%;
+  max-width: none;
   transform: rotate(-18deg);
   pointer-events: none;
+}
+.deskCore {
+  width: 17%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--button);
+  display: grid;
+  place-items: center;
+  outline: 1px solid;
+  outline-offset: 4px;
+}
+.deskCore:before {
+  content: '';
+  display: block;
+  width: 30%;
+  aspect-ratio: 1;
+  background: var(--accent);
+  border-radius: 50%;
 }
 .deskShelves {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(24px, 3vw, 44px);
+  gap: clamp(18px, 2.2vw, 36px);
 }
 .deskShelves .listItem {
   flex-wrap: nowrap;
+  gap: 12px;
+  font-weight: 550;
+}
+.deskShelves .listItem .engraving {
+  width: 48px;
+  flex: none;
+}
+.deskShelves .listItem span:first-of-type {
+  margin-right: auto;
 }
 .deskShelves .listItem .mono {
   white-space: nowrap;
   flex-shrink: 0;
 }
-.learnComposer > label {
+.deskFeature,
+.deckLink {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.35vw, 24px);
+  padding-right: 15px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+}
+.deskFeature:hover,
+.deckLink:hover {
+  border-color: var(--ink);
+}
+.deskFeature > svg:last-child,
+.deckLink > svg:last-child {
+  margin-left: auto;
+  flex: none;
+}
+.deskPlate {
+  width: 32%;
+  max-width: 190px;
+  border-right: 1px solid var(--line);
+  background-image: radial-gradient(var(--line) 0.75px, transparent 0.8px);
+  background-size: 10px 10px;
+  align-self: stretch;
+  min-height: 104px;
+  overflow: hidden;
+}
+.deskFeature strong,
+.deckLink strong {
+  display: block;
+  font: 700 clamp(19px, 1.7vw, 25px)/1.13 'Space Grotesk';
+  letter-spacing: -0.045em;
+}
+.deskFeature small,
+.deckLink small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.34;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.deskFoot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 550;
+  padding-top: 13px;
+  min-height: 40px;
+}
+.deskFoot svg,
+.deckLink > svg:first-child {
+  color: var(--accent);
+}
+.deckLink {
+  padding: 18px;
+}
+.topicHead label {
   font: 700 clamp(22px, 2.5vw, 32px)/1.08 'Space Grotesk';
   letter-spacing: -0.05em;
 }
@@ -389,17 +516,48 @@ footer.wrap span {
     grid-template-columns: 1fr;
   }
   .startLesson {
-    padding: 25px 18px;
+    padding: 20px;
+    min-height: 158px;
   }
-  .startLesson span {
-    font-size: clamp(25px, 6.8vw, 37px);
-    max-width: 62%;
+  .deskLead {
+    gap: 12px;
+    width: 65%;
+  }
+  .deskLead > span {
+    font-size: clamp(25px, 7vw, 38px);
+    -webkit-line-clamp: 3;
+  }
+  .deskLead b {
+    font-size: 13px;
+    gap: 10px;
+  }
+  .deskLead .mono {
+    font-size: 10px;
   }
   .startMark {
-    width: 92px;
+    mask-image: linear-gradient(to right, transparent, black 14%);
+    width: 48%;
+    right: -9%;
   }
   .startMark .spiral {
-    width: 184px;
+    width: 120%;
+  }
+  .deskPlate {
+    width: 30%;
+    min-height: 84px;
+  }
+  .deskFeature small {
+    font-size: 13px;
+  }
+  .deskFeature {
+    padding-right: 10px;
+    gap: 11px;
+  }
+  .deskFeature div {
+    padding-block: 12px;
+  }
+  .deskShelves .sectionHead {
+    margin-bottom: 10px;
   }
 }
 @media (max-width: 520px) {
@@ -407,12 +565,24 @@ footer.wrap span {
     width: 100%;
     justify-content: center;
   }
-  .startLesson span {
-    max-width: 58%;
+  .deskTitle span {
+    font-size: 10px;
   }
-  .deskShelves .launchStudio {
-    font-size: 16px;
-    padding: 16px;
+  .deskTitle {
+    gap: 4px;
+  }
+  .deckLink {
+    padding: 14px;
+    gap: 12px;
+  }
+  .deckLink small {
+    font-size: 12px;
+  }
+  .topicHead label {
+    font-size: 20px;
+  }
+  .topicHead {
+    gap: 5px;
   }
 }
 .sectionHead {
@@ -527,14 +697,12 @@ footer.wrap span {
     width: 23px;
   }
   .dashboard.page {
-    gap: 28px;
+    gap: 21px;
   }
   .deskMain .page {
     padding-top: 28px;
   }
-  .deskTitle span {
-    display: none;
-  }
+
   .deskMain .page h1 {
     font-size: clamp(32px, 9vw, 45px);
   }
@@ -1011,4 +1179,218 @@ footer.wrap span {
 .elementGrid .tile:disabled {
   cursor: not-allowed;
   opacity: 0.7;
+}
+
+/* The topic editor and the local study set share a reading measure. */
+.page:has(.learnComposer),
+.page.deckEditor {
+  margin-inline: auto;
+  max-width: 880px;
+}
+.learnComposer textarea#lessonTopic {
+  font-size: clamp(17px, 1.55vw, 23px);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  min-height: 118px;
+  background: var(--wash);
+  border-color: transparent;
+}
+.learnComposer textarea#lessonTopic:focus {
+  background: var(--paper);
+}
+.resumeLesson {
+  position: relative;
+}
+.resumeTrack {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--accent);
+}
+.page.deckEditor {
+  gap: 20px;
+  max-width: 740px;
+}
+.deckEditor > p {
+  color: var(--muted);
+  max-width: 55ch;
+}
+.deckEditor label {
+  display: grid;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.deckEditor :is(label input, label textarea) {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  width: 100%;
+  scroll-margin-top: 110px;
+}
+.cardFields {
+  display: grid;
+  gap: 14px;
+  border: 1px solid;
+  padding: clamp(14px, 2vw, 22px);
+  box-shadow: 3px 3px var(--ink);
+}
+.cardFields .between {
+  min-height: 25px;
+}
+.cardFields textarea {
+  min-height: 64px;
+  background: var(--wash);
+}
+.cardFields button {
+  padding: 7px;
+}
+.cardImport {
+  border-block: 1px solid var(--line);
+}
+.cardImport > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 0;
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.cardImport > summary:after {
+  content: '+';
+  margin-left: auto;
+}
+.cardImport[open] > summary:after {
+  content: '−';
+}
+.cardImport .stack {
+  padding-bottom: 15px;
+  gap: 12px;
+}
+.cardSave {
+  margin-top: 4px;
+}
+.deckEditor [role='alert'] {
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+  font-size: 15px;
+}
+.turnCard {
+  display: grid;
+  gap: 22px;
+  padding: clamp(18px, 2.5vw, 36px);
+  border: 1px solid var(--ink);
+  box-shadow: 4px 4px var(--ink);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.turnCard h3 {
+  font-size: clamp(24px, 2.6vw, 38px);
+  line-height: 1.16;
+}
+.turnCard .mono {
+  color: var(--muted);
+}
+.turnCard .mono:not(:first-child) {
+  border-top: 1px dashed var(--line);
+  padding-top: 18px;
+}
+.turnCard p {
+  white-space: pre-line;
+}
+.turnCard .row button {
+  flex: 1;
+}
+.turnCard small {
+  font-size: 14px;
+}
+#queue {
+  scroll-margin-top: 90px;
+}
+@media (max-width: 420px) {
+  .cardSave > button,
+  .turnCard .row button {
+    font-size: 14px;
+    padding: 12px;
+  }
+  .turnCard .row {
+    gap: 8px;
+  }
+  .turnCard .row button {
+    min-width: 120px;
+  }
+}
+
+@media (max-width: 700px) {
+  .page.deckEditor,
+  .deckEditor .stack {
+    gap: 15px;
+  }
+  .cardFields {
+    gap: 8px;
+  }
+  .cardFields .between {
+    min-height: 17px;
+  }
+  .cardFields label textarea {
+    padding: 8px 10px;
+  }
+  .deckEditor > p {
+    font-size: 15px;
+  }
+  .deskLead > span {
+    max-width: 100%;
+  }
+  .deckEditor .cardImport summary {
+    padding: 12px 0;
+  }
+  .deskMain .page:has(.learnComposer) .learnComposer {
+    gap: 15px;
+  }
+  .topicHead {
+    flex-wrap: nowrap;
+  }
+  .topicHead button {
+    font-size: 12px;
+  }
+}
+.discoveryItem .row button {
+  min-height: 40px;
+}
+.discoveryItem .row [aria-pressed='true'] {
+  background: var(--wash);
+  padding-inline: 10px;
+}
+@media (max-width: 780px) {
+  .discoveryItem.listItem {
+    display: grid;
+    grid-template-columns: 18% minmax(0, 1fr);
+    gap: 11px;
+    align-items: start;
+  }
+  .discoveryItem.listItem .engraving {
+    width: 100%;
+  }
+  .discoveryItem .mono {
+    font-size: 10px;
+  }
+  .discoveryItem h3 {
+    font-size: 20px;
+    line-height: 1.2;
+    margin-top: 5px;
+  }
+  .discoveryItem .row {
+    grid-column: 1/-1;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .discoveryItem .row button {
+    font-size: clamp(12px, 3.45vw, 15px);
+    padding: 7px 3px;
+  }
+  .discoveryItem .row .outline {
+    padding-inline: 8px;
+  }
 }
