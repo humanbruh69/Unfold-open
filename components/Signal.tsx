@@ -236,7 +236,9 @@ export function Signal({
   const { p } = useApp()
   const [mode, setMode] = useState(0),
     [paused, pause] = useState(p.motion),
-    [full, expand] = useState(!!stage && !p.motion),
+    [full, expand] = useState(
+      !!stage && !p.motion && !['hint', 'evaluation', 'tutor'].includes(task)
+    ),
     [elapsed, tick] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {

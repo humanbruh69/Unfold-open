@@ -1,3 +1,4 @@
+import { lessonChecks } from '../understanding'
 import { localModel } from '../deck'
 import type { Session } from '../cross'
 import type { Source } from '../sources'
@@ -57,12 +58,13 @@ db.version(1).stores({
 db.version(2).stores({ labs: 'id,updated' })
 db.version(3).stores({ documents: 'id,name,[name+id]', exams: 'id,updated' })
 export const uid = () => crypto.randomUUID()
-export function schedule(card: Card, lessonId: string, meta: Meta): Scheduled {
+export function schedule(card: Card, lessonId: string, meta: Meta, stepKey?: string): Scheduled {
   return {
     id: uid(),
     lessonId,
     card,
     meta,
+    stepKey,
     due: Date.now(),
     correct: 0,
     incorrect: 0,
@@ -94,11 +96,43 @@ export function grade(
     due: now + interval,
   }
 }
-export async function completeLesson(id: string) {
-  await db.transaction('rw', db.lessons, db.events, async () => {
+// Let the lesson set the first due date without counting it as a Recall pass.
+export function firstReview(
+  result: Study['results'][string],
+  intervals: number[],
+  now = Date.now()
+) {
+  if (result.correct === undefined) return
+  return (
+    now + (result.correct && !result.hints && !result.misses ? intervals[0] * 86400000 : 600000)
+  )
+}
+
+export async function scheduleAttempt(
+  lessonId: string,
+  key: string,
+  result: Study['results'][string],
+  intervals: number[]
+) {
+  const due = firstReview(result, intervals)
+  if (due === undefined) return
+  const card = await db.cards
+    .where('lessonId')
+    .equals(lessonId)
+    .filter((card) => card.stepKey === key && !card.last && !card.scheduledFromLesson)
+    .first()
+  if (card) await db.cards.update(card.id, { due, scheduledFromLesson: true })
+}
+export async function completeLesson(id: string, intervals: number[]) {
+  await db.transaction('rw', db.lessons, db.events, db.cards, async () => {
     const lesson = await db.lessons.get(id)
     if (!lesson || lesson.completed) return
     await db.lessons.update(id, { completed: true })
+    if (lesson.generationMeta.modelId !== localModel) {
+      for (const { key, result } of lessonChecks(lesson)) {
+        if (result) await scheduleAttempt(id, key, result, intervals)
+      }
+    }
     if (lesson.extended) return
     await db.events.put({
       id: 'complete:' + id,
@@ -112,10 +146,12 @@ export async function completeLesson(id: string) {
 export async function saveStudy(s: Study) {
   await db.transaction('rw', db.lessons, db.cards, db.queue, async () => {
     await db.lessons.put(s)
-    if (s.generationMeta.modelId !== localModel) await db.queue.delete(s.topic)
-    for (const b of s.blocks) {
+    if (![localModel, 'unfold-starter'].includes(s.generationMeta.modelId))
+      await db.queue.delete(s.topic)
+    for (const [index, b] of s.blocks.entries()) {
       const result = review.safeParse(b)
-      if (result.success) await db.cards.put(schedule(result.data, s.id, s.generationMeta))
+      if (result.success)
+        await db.cards.put(schedule(result.data, s.id, s.generationMeta, String(index)))
     }
   })
 }

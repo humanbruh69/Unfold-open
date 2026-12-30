@@ -138,7 +138,20 @@ async function setup(page: Page, fromHome = false) {
                         : body.includes('one new block')
                           ? { type: 'explanation', text: 'Answered by tutor.' }
                           : sample)
-    const text = JSON.stringify(data)
+    const text = JSON.stringify(
+      body.includes('Build an interactive lesson on') && data && 'blocks' in data && data.blocks
+        ? {
+            ...data,
+            blocks: data.blocks.filter((b) => b.type !== 'flashcard'),
+            application: {
+              text: 'Can 14 socks make pairs with none left over? Explain why.',
+              hints: ['Count how many socks are needed for each pair.'],
+              answer: 'Seven pairs use all 14 socks because 7 × 2 = 14.',
+              rubric: ['Give the number of pairs.', 'Explain why the remainder is zero.'],
+            },
+          }
+        : data
+    )
     const chunks = [
       {
         candidates: [
@@ -221,7 +234,7 @@ test('key → lesson → tutor → discovery → atlas → recall → telemetry 
   const answer = page.getByRole('button', { name: 'B · Four' })
   if (await answer.isVisible()) await answer.click()
   else {
-    await expect(page.getByRole('heading', { name: 'Is four even?' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Can 14 socks/ })).toBeVisible()
     await page.getByRole('button', { name: 'Reveal solution' }).click()
     await page.getByRole('button', { name: 'I got it' }).click()
   }
@@ -757,7 +770,7 @@ test('Passport earns neurons, follows on-demand Rabbit Hole paths and reopens th
   })
   await page.goto('/recall')
   for (let i = 0; i < 2; i++) {
-    await expect(page.getByText(new RegExp(4 - i + ' due'))).toBeVisible()
+    await expect(page.getByText(new RegExp(3 - i + ' due'))).toBeVisible()
     if (await page.getByRole('button', { name: 'B · Four' }).isVisible())
       await page.getByRole('button', { name: 'B · Four' }).click()
     else {
@@ -767,10 +780,10 @@ test('Passport earns neurons, follows on-demand Rabbit Hole paths and reopens th
     }
     await page.getByText('Schedule next review').click()
   }
-  await expect(page.getByText('2 due', { exact: false })).toBeVisible()
+  await expect(page.getByText('1 due', { exact: false })).toBeVisible()
   await page.goto('/passport')
   await expect(page.locator('.neuronTotal')).toHaveText('1,000,550')
-  await expect(page.locator('#mastery summary')).toContainText('1 mastered')
+  await expect(page.locator('#mastery summary')).toContainText('0 recalled')
   await page.locator('.badge').click()
   await page.getByRole('button', { name: 'Manage key' }).click()
   await page.getByText('Wipe key').click()
@@ -933,6 +946,16 @@ test('Engine key survives a fresh tab, switches storage immediately and can be w
 })
 
 function oralFixture(body: string, index: () => number) {
+  if (body.includes('Assess against each rubric criterion')) {
+    return {
+      correct: false,
+      criteriaMet: ['You chose the right number of pairs.'],
+      gaps: ['Explain why no socks are left.'],
+      misconceptions: [],
+      followUp: 'How many socks would seven pairs use?',
+      confidenceGuidance: 'Check by multiplying.',
+    }
+  }
   const criteria = 'Show divisibility by two.'
   if (body.includes('Open a five-round oral exam'))
     return { question: 'Explain parity in your own words.', criteria }
@@ -1528,9 +1551,9 @@ test('Installed reader opens saved lessons after a cold offline launch', async (
     .click()
   await expect(cold.getByText('Choose the even number.')).toBeVisible()
   await cold.getByText('Continue →').click()
-  await expect(cold.getByText('Is four even?')).toBeVisible()
+  await expect(cold.getByText(/Can 14 socks/)).toBeVisible()
   await cold.reload()
-  await expect(cold.getByText('Is four even?')).toBeVisible()
+  await expect(cold.getByText(/Can 14 socks/)).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -1608,4 +1631,139 @@ test('The desk keeps draft topics separate from suggested questions', async ({ p
   await expect(page.getByLabel('Topic', { exact: true })).toHaveValue('My unfinished question')
   await page.getByText('Clear', { exact: true }).click()
   await expect(page.getByLabel('Topic', { exact: true })).toHaveValue('')
+})
+
+test('The no-key slope lesson saves retries, teaches transfer and identifies gaps', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 790 })
+  const calls: string[] = [],
+    errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('request', (request) => {
+    if (request.url().includes('generativelanguage')) calls.push(request.url())
+  })
+  await page.goto('/learn')
+  await page.getByRole('link', { name: /How steep is a climb/ }).click()
+  const next = page.getByText('Continue →', { exact: true })
+  await page.getByRole('button', { name: 'A · The 8 m path' }).click()
+  await expect(page.getByText(/Picture stretching/)).toBeVisible()
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.querySelector('.answerNote')!.getBoundingClientRect().bottom <=
+          document.querySelector('.lessonFoot')!.getBoundingClientRect().top
+      )
+    )
+    .toBe(true)
+  await expect(page.locator('.solution')).toHaveCount(0)
+  const url = page.url()
+  await page.reload()
+  await expect(page.getByRole('button', { name: /A · The 8 m path/ })).toBeDisabled()
+  await page.getByRole('button', { name: 'B · The 4 m path' }).click()
+  await expect(page.getByText('Corrected on retry')).toBeVisible()
+  await next.click()
+  const slope = page.getByRole('group', { name: 'Explore slope' })
+  await expect(slope).toContainText('+0.5 m/m')
+  await page.getByLabel('Horizontal distance').press('End')
+  await expect(slope).toContainText('halved the slope')
+  await page.getByRole('slider', { name: 'Height change' }).press('Home')
+  await expect(slope).toContainText('−0.375 m/m')
+  for (const width of [320, 390, 960]) {
+    await page.setViewportSize({ width, height: 780 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width
+    )
+  }
+  await page.setViewportSize({ width: 375, height: 790 })
+  await next.click()
+  await expect(page.locator('article')).toContainText('Finish minus start')
+  await next.click()
+  await page
+    .getByLabel('Your answer')
+    .fill('The tank loses 12 L over 4 minutes, so −3 L/min. After another minute, 3 L.')
+  await page.reload()
+  await expect(page.getByLabel('Your answer')).toHaveValue(/tank loses/)
+  await page.getByText('Check answer', { exact: true }).click()
+  await expect(page.locator('.solution li')).toHaveCount(3)
+  await page.getByRole('checkbox', { name: /Find the total change/ }).check()
+  await page.getByText('I got it', { exact: true }).click()
+  await next.click()
+  await expect(page.locator('.openChecks')).toContainText('1 check left')
+  await page.getByText('Complete lesson', { exact: true }).click()
+  const review = page.getByRole('region', { name: 'Practice results' })
+  await expect(review).toContainText('2 / 3 checked')
+  await expect(review).toContainText('With help')
+  await expect(review).toContainText('Self-checked')
+  await expect(review).toContainText('Unanswered')
+  await review.getByText('Revisit step 5').click()
+  await page.getByLabel('Your answer').fill('It drops 80 cm each metre, four times the 20 cm rise.')
+  await page.getByText('Check answer', { exact: true }).click()
+  await page.getByText('I got it', { exact: true }).click()
+  await expect(review).toContainText('3 / 3 checked')
+  await review.getByText('Revisit step 1').click()
+  await expect(page.getByText('Practice again')).toBeVisible()
+  await page.goto('/learn/slope')
+  await expect(page).toHaveURL(url)
+  await page.goto('/recall')
+  await expect(page.getByText('0 due / 3 cards')).toBeVisible()
+  expect(calls).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('Generate an application in one request, retry and self-assess on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const errors = await setup(page)
+  const requests: string[] = []
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().includes('streamGenerateContent'))
+      requests.push(r.postData() || '')
+  })
+  await page.getByLabel('Topic', { exact: true }).fill('Numbers')
+  await page.locator('.stickingPoint summary').click()
+  await page.getByLabel('What part is confusing?').fill('I cannot tell which numbers make pairs')
+  await page.getByText('Generate lesson', { exact: true }).click()
+  await page.getByRole('button', { name: 'A · Three' }).click()
+  await expect(page.getByText('Check divisibility.')).toBeVisible()
+  await page.getByRole('button', { name: 'B · Four' }).click()
+  await expect(page.getByText('Corrected on retry')).toBeVisible()
+  await page.getByText('Continue →', { exact: true }).click()
+  await expect(page.getByText(/Can 14 socks/)).toBeVisible()
+  await expect(page.getByText(/Seven pairs/)).toHaveCount(0)
+  await page.getByLabel('Your answer').fill('7 pairs with zero left')
+  await page.getByText('Check answer', { exact: true }).click()
+  await expect(page.getByText(/Seven pairs/)).toBeVisible()
+  await page.getByText('Needs review', { exact: true }).click()
+  await page.getByText('Complete lesson', { exact: true }).click()
+  await expect(page.getByText('Revisit step 2')).toBeVisible()
+  expect(requests).toHaveLength(1)
+  expect(requests[0]).toContain('I cannot tell which numbers make pairs')
+  expect(requests[0]).toContain('application')
+  expect(errors).toEqual([])
+})
+
+test('An engine critique allows revision before marking and keeps it assisted', async ({
+  page,
+}) => {
+  const errors = await setup(page)
+  await page.getByLabel('Topic', { exact: true }).fill('Parity')
+  await page.getByText('Generate lesson', { exact: true }).click()
+  await page.getByText('Continue →', { exact: true }).click()
+  await page.getByLabel('Your answer').fill('Seven pairs')
+  await page.getByText('Evaluate with Gemini').click()
+  await expect(page.getByText('Explain why no socks are left.')).toBeVisible()
+  await expect(page.locator('.solution')).toHaveCount(0)
+  await page.getByText('Revise answer').click()
+  await expect(page.getByLabel('Your answer')).toHaveValue('Seven pairs')
+  await page.getByLabel('Your answer').fill('Seven pairs of two use all fourteen socks.')
+  await page.getByText('Check answer', { exact: true }).click()
+  await page.getByText('I got it', { exact: true }).click()
+  await expect(page.getByText('Corrected on retry')).toBeVisible()
+  await page.getByText('Complete lesson', { exact: true }).click()
+  await expect(page.locator('.checkpoints')).toContainText('With help')
+  await expect(page.locator('.checkpoints')).toContainText('Revisit step 1')
+  expect(errors).toEqual([])
 })

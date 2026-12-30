@@ -1,3 +1,4 @@
+import { StarterLink } from './Starter'
 import { Campaign } from './Print'
 import Link from 'next/link'
 import { ArrowRight, Asterisk, Plus, FlaskConical } from 'lucide-react'
@@ -26,7 +27,7 @@ const steps = [
 const questions = [
   [
     'How do I start the engine?',
-    'Make flashcards from your notes or try all five lab previews without a key. You can also reopen saved lessons and review cards. Add your Gemini API key to generate labs and lessons, ask follow-up questions or get new challenges.',
+    'Try the slope lesson, make flashcards from your notes or explore the labs without a key. You can also reopen saved lessons and review cards. Add your Gemini API key to generate labs and lessons, ask follow-up questions or get new challenges.',
   ],
   [
     'Where is my progress saved?',
@@ -68,6 +69,7 @@ export function Landing() {
         </div>
         <BrainFigure />
       </section>
+      <StarterLink />
       <section id="how" className="frontSection">
         <h2 className="mono">
           <Asterisk />

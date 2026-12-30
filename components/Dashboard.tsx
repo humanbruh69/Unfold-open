@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowRight, ArrowUpRight, Layers, Compass, Plus } from 'lucide-react'
 import { db } from '@/lib/db'
+import { StarterLink } from './Starter'
 import { PassportStrip } from './Passport'
 import { useApp } from '@/lib/store'
 import { Engraving } from './Engraving'
@@ -26,40 +27,29 @@ const orbit = (
     <circle cx="-146" r="4" fill="currentColor" />
   </svg>
 )
-function Plate({ cards = false }: { cards?: boolean }) {
+function Plate() {
   return (
     <svg className="deskPlate" viewBox="0 0 160 108" stroke="currentColor" fill="none" aria-hidden>
-      {cards ? (
-        <g transform="translate(80 54)">
-          {Array.from({ length: 11 }, (_, i) => (
-            <g key={i} transform={`translate(${(i - 5) * 4} ${6 - i}) rotate(${-22 + i * 3.4})`}>
-              <rect
-                x="-42"
-                y="-29"
-                width="84"
-                height="58"
-                fill={i === 9 ? 'var(--accent)' : 'var(--paper)'}
-                strokeWidth="1.45"
-              />
-              {i === 10 && (
-                <>
-                  <circle r="15" fill="var(--accent)" />
-                  <path d="M-8 0H8M0 -8V8M-36-22h9M27 22h9" strokeWidth="1.8" />
-                </>
-              )}
-            </g>
-          ))}
-        </g>
-      ) : (
-        <>
-          <path strokeDasharray="3 4" d="M0 54h160M80 0v108" />
-          {Array.from({ length: 18 }, (_, i) => (
-            <path key={i} d={`M-20 ${64 - i} q25 ${-104 + i * 6} 50 0 t50 0 t50 0 t50 0`} />
-          ))}
-          <path d="M-20 54q25-54 50 0t50 0t50 0t50 0" stroke="var(--accent)" strokeWidth="3" />
-          <circle cx="80" cy="54" r="6.5" fill="var(--accent)" strokeWidth="1.5" />
-        </>
-      )}
+      <g transform="translate(80 54)">
+        {Array.from({ length: 11 }, (_, i) => (
+          <g key={i} transform={`translate(${(i - 5) * 4} ${6 - i}) rotate(${-22 + i * 3.4})`}>
+            <rect
+              x="-42"
+              y="-29"
+              width="84"
+              height="58"
+              fill={i === 9 ? 'var(--accent)' : 'var(--paper)'}
+              strokeWidth="1.45"
+            />
+            {i === 10 && (
+              <>
+                <circle r="15" fill="var(--accent)" />
+                <path d="M-8 0H8M0 -8V8M-36-22h9M27 22h9" strokeWidth="1.8" />
+              </>
+            )}
+          </g>
+        ))}
+      </g>
     </svg>
   )
 }
@@ -134,7 +124,7 @@ export function Dashboard() {
           </div>
           {queue.length === 0 && (
             <Link className="deskFeature" href="/learn/cards">
-              <Plate cards />
+              <Plate />
               <div>
                 <strong>Make flashcards</strong>
                 <small>From your notes, no key needed.</small>
@@ -171,16 +161,7 @@ export function Dashboard() {
               <ArrowRight size={16} />
             </Link>
           </div>
-          {labs.length === 0 && (
-            <Link className="deskFeature" href="/lab/wave">
-              <Plate />
-              <div>
-                <strong>Wave explorer</strong>
-                <small>Change the frequency. Watch it move.</small>
-              </div>
-              <ArrowUpRight size={19} />
-            </Link>
-          )}
+          {labs.length === 0 && <StarterLink compact />}
           {labs.map((l) => (
             <Link className="listItem" key={l.id} href={'/lab/' + l.id}>
               <span>{l.design.title}</span>

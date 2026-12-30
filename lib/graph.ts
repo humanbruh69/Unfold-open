@@ -18,7 +18,7 @@ export function graph(lessons: Study[], cards: Scheduled[], edges: z.infer<typeo
     const state = reviews.some((c) => c.last && c.due <= Date.now())
       ? 'Review due'
       : reviews.length && reviews.every((c) => c.streak > 0)
-        ? 'Understood'
+        ? 'Practiced'
         : l.position || Object.keys(l.results).length
           ? 'Learning'
           : 'Discovered'

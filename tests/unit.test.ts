@@ -13,7 +13,7 @@ import {
 import { classify } from '../lib/ai/errors'
 import { generate, probe, thinkingConfig } from '../lib/ai/client'
 import { get, set, storeKey, pref, themes } from '../lib/store'
-import { grade, schedule, sanitize } from '../lib/db'
+import { grade, schedule, sanitize, firstReview } from '../lib/db'
 import { score, confirmGrade, emptyResult, nextHint, adaptiveLevel } from '../lib/progress'
 import { fall, wave, geometry } from '../lib/simulations'
 const mock = vi.hoisted(() => ({ stream: vi.fn(), single: vi.fn() }))
@@ -539,4 +539,58 @@ describe('Personal flashcards', () => {
     ).toEqual(deck)
     expect(() => createDeck(id, 'Empty', [], 1)).toThrow()
   })
+})
+
+import { makeSlopeLesson } from '../lib/slopeLesson'
+import { lessonChecks, nextCheck } from '../lib/understanding'
+describe('understanding checks', () => {
+  it('requires a separate application with usable criteria for new lessons only', () => {
+    const plan = lessonPlan('History of writing', 'First Principles')
+    expect(plan.lessonSchema.safeParse(sample).success).toBe(true)
+    expect(plan.guidedSchema.safeParse(sample).success).toBe(false)
+    const application = {
+      text: 'What happens in a new situation?',
+      answer: 'Explain why.',
+      hints: ['Check the premise.'],
+      rubric: ['Evidence', 'Reasoning'],
+    }
+    expect(plan.guidedSchema.safeParse({ ...sample, application }).success).toBe(true)
+    expect(
+      plan.guidedSchema.safeParse({ ...sample, application: { ...application, rubric: ['Good'] } })
+        .success
+    ).toBe(false)
+    expect(JSON.stringify(z.toJSONSchema(plan.guidedSchema, { reused: 'ref' }))).not.toMatch(
+      /"(table|figure|curve|diagram)"/
+    )
+  })
+  it('uses the visible version and prioritizes missed questions over open and supported ones', () => {
+    const lesson = makeSlopeLesson(crypto.randomUUID(), 123)
+    expect(lessonChecks(lesson).map((c) => c.index)).toEqual([0, 3, 4])
+    lesson.results = {
+      '0': { correct: true, hints: 0, misses: 0 },
+      '3': { correct: true, hints: 1, misses: 1 },
+      '4': { correct: false, hints: 0, misses: 1 },
+    }
+    expect(nextCheck(lesson)?.index).toBe(4)
+    lesson.adaptations = [
+      { index: 4, block: lesson.blocks[4], meta: { ...lesson.generationMeta, createdAt: 321 } },
+    ]
+    expect(nextCheck(lesson)?.status).toBe('Unanswered')
+    lesson.results['adapt4-321'] = { correct: true, hints: 0, misses: 0 }
+    expect(nextCheck(lesson)?.index).toBe(3)
+    expect(lessonChecks(lesson).map((c) => c.status)).toEqual([
+      'Correct',
+      'With help',
+      'Self-checked',
+    ])
+  })
+})
+
+it('separates lesson attempts from later retrieval', () => {
+  const pass = { correct: true, hints: 0, misses: 0 }
+  expect(firstReview(pass, [3], 0)).toBe(3 * 86400000)
+  expect(firstReview({ ...pass, correct: false }, [3], 0)).toBe(600000)
+  expect(firstReview({ ...pass, misses: 1 }, [3], 0)).toBe(600000)
+  expect(firstReview({ ...pass, hints: 1 }, [3], 0)).toBe(600000)
+  expect(firstReview({ hints: 0, misses: 0 }, [3], 0)).toBeUndefined()
 })

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { block, explanation, question, lessonWith, type Block } from '../schemas'
+import { block, explanation, question, lessonWith, text, type Block } from '../schemas'
 import { figure, table } from '../schemas/visuals'
 import { modes, skills } from './skills'
 
@@ -102,6 +102,15 @@ function select(kinds: Kind[], use: ReturnType<typeof intent>, single = false) {
   return { schema, guide, objective: 'Answer the learner directly.' }
 }
 
+// Require one transfer task in the original request. Save it as a normal teach-back
+// so the offline reader, Recall, backups and older lessons share one format.
+const application = z.object({
+  text: text.describe('New situation. Ask for a decision or prediction and why, with no solution.'),
+  hints: z.array(text).min(1).max(2),
+  answer: text.describe('A worked answer that connects the evidence to the conclusion.'),
+  rubric: z.array(text).min(2).max(3).describe('Specific points to check in the reasoning.'),
+})
+
 export function lessonPlan(topic: string, learning: string, rest?: Block[]) {
   const use = intent(topic)
   const visual = learning === 'Visual' && use.allowDrawing
@@ -111,7 +120,15 @@ export function lessonPlan(topic: string, learning: string, rest?: Block[]) {
     use.figure = rest.some((b) => 'figure' in b && !!b.figure)
     use.table = rest.some((b) => 'table' in b && !!b.table)
   }
-  const kinds: Kind[] = ['heading', 'explanation', 'multiple_choice', 'flashcard', 'summary']
+  const kinds: Kind[] = [
+    'explanation',
+    'multiple_choice',
+    'flashcard',
+    'prediction',
+    'misconception',
+    'short_answer',
+    'summary',
+  ]
   for (const kind of modes.find((m) => m.name === learning)?.sequence ?? []) {
     if (learning !== 'Visual' || visual) kinds.push(kind)
   }
@@ -132,6 +149,9 @@ export function lessonPlan(topic: string, learning: string, rest?: Block[]) {
   }, 'Include the explicitly requested visual formats.')
   return {
     lessonSchema,
+    guidedSchema: lessonSchema
+      .safeExtend({ application })
+      .refine((lesson) => lesson.blocks.length < 100, 'Leave room for one final application step.'),
     blockSchema: schema,
     guide: guide + (visual ? ' Include at least one visual.' : ''),
   }

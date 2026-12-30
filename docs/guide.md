@@ -22,9 +22,21 @@ The homepage at `/` introduces the learning tools, with an explorable brain, lin
 
 **What are we learning today?** opens **Learn** at `/learn`. **Continue learning** returns to the saved step in your most recent unfinished lesson. Start typing a new question and matching lessons replace that shortcut. Reopening a lesson uses no Gemini quota.
 
-Draft your own question and attach sources before connecting an engine. **Lesson options** lets you set lesson depth and teaching style. **From basics** (First Principles) builds an explanation one fact at a time. **Plain language** uses everyday examples. **Visual** asks for a figure and **Practice questions** tests what you know. Tap the engine name in the top right to change the engine or thinking mode. Find all teaching styles under **Settings → Lesson defaults**. Select **Generate lesson** to send your prompt.
+Open [How steep is a climb?](https://unfold-open-source.vercel.app/learn/slope) on the site to try a five-step lesson without a key. The two sliders change the vertical and horizontal distances independently. The same lesson reopens on this browser with its saved answers.
+
+Draft your own question and attach sources before connecting an engine. Open **What part is confusing?** to share your current thinking with the engine when you generate the lesson. **Lesson options** lets you set lesson depth and teaching style. **From basics** (First Principles) builds an explanation one fact at a time. **Plain language** uses everyday examples. **Visual** asks for a figure and **Practice questions** tests what you know. Tap the engine name in the top right to change the engine or thinking mode. Find all teaching styles under **Settings → Lesson defaults**. Select **Generate lesson** to send your prompt.
 
 **Lesson depth** guides coverage. Quick targets 5–6 steps, Standard 7–10, In-depth 11–14 and Comprehensive 15–18. The engine can vary the count. Longer lessons may use more tokens.
+
+### Check an explanation
+
+New lessons finish with a question that uses the idea in a different situation. Drafts in open questions stay in the lesson on this device. **Check answer** shows the worked solution and available criteria for a self-check. **Evaluate with Gemini** sends your answer and the current exercise for feedback. You can revise before confirming the proposed mark. A first missed multiple-choice answer offers a clue and a retry. When an earlier explanation is available, you can reopen it after a hint or miss.
+
+The results panel separates self-checks, assisted answers, incorrect attempts and open questions. Select a row to revisit that step. Completion awards the usual neurons even if you leave a check open.
+
+For new lessons, completion schedules the first Recall review for answered cards. An independent correct answer uses the first interval in Settings. An incorrect or assisted answer comes back in ten minutes. Skipped cards stay due. Existing review history takes precedence. Only a separate Recall pass counts toward concept recall for these lessons.
+
+### Discover
 
 In **Discover** at `/discover`, pick any of six starter questions to edit in Learn. Turn on **Dynamic discovery** to see your last generated questions or request a new set. Optionally enter a topic or expand **Filters**. **Generate questions** or **New questions** asks Gemini for six ideas using your topic, filters, recent lesson topics and titles to avoid repeating. Browsing and switching modes use no Gemini quota. Queue a suggestion for later or select **Generate lesson** to send a separate request.
 
@@ -42,11 +54,11 @@ Select **Backups** on any tab to export or import a JSON backup of the whole lib
 
 ## Rabbit Hole Mode
 
-Finish a lesson in any teaching style. At the last step, **Find three connections** asks Gemini for three questions from different fields and a short explanation of each link. It sends the lesson title, subject and up to six concept names. It does not send the whole lesson. Choosing **Generate lesson** requests a new lesson connected to the original. Suggestions and lessons are saved in the current browser. Revisiting a generated path uses no Gemini quota. Look for the link back to the source at the top of a new lesson. The Atlas and Passport also show these connections.
+Finish a lesson in any teaching style. At the last step, **Go sideways** asks Gemini for three questions from different fields and a short explanation of each link. It sends the lesson title, subject and up to six concept names. It does not send the whole lesson. Choosing **Generate lesson** requests a new lesson connected to the original. Suggestions and lessons are saved in the current browser. Revisiting a generated path uses no Gemini quota. Look for the link back to the source at the top of a new lesson. The Atlas and Passport also show these connections.
 
 ## Passport and neurons
 
-Open **Passport** from the workspace, menu or command palette. Subject stamps open saved lessons. A concept counts as mastered when at least one completed lesson covering it has a current independent pass on all of its Recall cards. Lessons with no cards remain in practice. This is an estimate based on the lesson as a whole.
+Open **Passport** from the workspace, menu or command palette. Subject stamps open saved lessons. A concept counts as recalled when at least one completed lesson covering it has a current independent pass on all of its Recall cards. Lessons with no cards remain in practice. This is an estimate based on the lesson as a whole.
 
 Neurons are fictional points for learning activity. Each browser starts at 1,000,000. The illustration adds points over the prefrontal cortex as the balance grows.
 
@@ -105,7 +117,7 @@ Open `/lab/3d` or select **Carbon in 3D** in the gallery. Drag a model or focus 
 
 The models are idealized. C₆₀ is a truncated icosahedron. Diamond and graphite show finite fragments with incomplete coordination at cut edges. Graphite uses two AB-stacked layers. Sphere sizes and bond lengths are illustrative. These are geometric models, without force or energy calculations. The viewer uses local 3D coordinates, perspective projection and a depth-sorted canvas renderer. It requires neither WebGL nor an API key. **Study** opens a related question in the lesson composer, where generation requires a key.
 
-On small screens the bottom navigation opens Desk, Discover, Learn, Lab and Library. The top menu lists the remaining destinations. The reader’s step strip jumps to a block and marks bookmarked steps with a dot. Use the bookmark icon to toggle a mark. During a lesson, **Previous**, **Ask** and **Continue** replace the bottom navigation. The back arrow returns to Learn. On the last step, select **Complete lesson** to finish. **Continue lesson** then asks Gemini for up to three new steps in the same lesson, up to 100 total. It sends a short summary of the topic, section titles and recent steps. You can resume in Learn. The completion bonus applies once per lesson.
+On small screens the bottom navigation opens Desk, Discover, Learn, Lab and Library. The top menu lists the remaining destinations. The reader’s step strip jumps to a block and marks bookmarked steps with a dot. Use the bookmark icon to toggle a mark. During a lesson, **Previous**, **Ask** and **Continue** replace the bottom navigation. The back arrow returns to Learn. On the last step, select **Complete lesson** to finish. **Go deeper** or **Challenge this** asks Gemini for up to three new steps in the same lesson, up to 100 total. It sends a short summary of the topic, section titles and recent steps. You can resume in Learn. The completion bonus applies once per lesson.
 
 **Ask** opens a question box for the current step. Type a follow-up, try “What if…”, or pick a suggestion to fill the box. **Send question** sends the question and context from your lesson to your engine. Replies stay with that step. Open **⋯** for extra prompts, highlights, labs, cross-questioning and usage details.
 
@@ -165,4 +177,4 @@ Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, and `npm r
 
 ## Limits
 
-Google responses, references, generated challenges and rubric marks require independent checking. Reviews use configurable intervals after independent correct answers and a ten-minute retry after errors or assistance. Atlas understanding is inferred from independent scheduled reviews of the associated lesson. Learning time counts visible 15-second intervals in the reader. Usage shows only returned token fields. The optional USD estimates use locally configured reference rates per million tokens and omit unpriced calls. Xenon has a reference rate through 200k input tokens. Caching, tier discounts, partial responses, tools and other pricing factors can make estimates incomplete. Consult Google for actual charges.
+Google responses, references, generated challenges and rubric marks require independent checking. Reviews use configurable intervals after independent correct answers and a ten-minute retry after errors or assistance. Atlas shows Practiced after an independent pass on each card in the lesson. Learning time counts visible 15-second intervals in the reader. Usage shows only returned token fields. The optional USD estimates use locally configured reference rates per million tokens and omit unpriced calls. Xenon has a reference rate through 200k input tokens. Caching, tier discounts, partial responses, tools and other pricing factors can make estimates incomplete. Consult Google for actual charges.

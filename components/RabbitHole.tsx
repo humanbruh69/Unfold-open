@@ -1,4 +1,5 @@
 'use client'
+import { Checkpoints } from './Checkpoints'
 import { z } from 'zod'
 import { lessonPlan } from '@/lib/ai/presentation'
 import { get } from '@/lib/store'
@@ -22,7 +23,7 @@ export function ParentLesson({ id }: { id: string }) {
   )
 }
 
-export function RabbitHole({ lesson: s }: { lesson: Study }) {
+export function RabbitHole({ lesson: s, go }: { lesson: Study; go: (index: number) => void }) {
   const job = useLaunch()
   const children = useLiveQuery(
     () => db.lessons.filter((l) => l.origin?.id === s.id).toArray(),
@@ -59,7 +60,7 @@ export function RabbitHole({ lesson: s }: { lesson: Study }) {
         title: z.string().trim().min(1).max(150),
         blocks: plan.blockSchema.array().length(count),
       }),
-      `Continue the completed lesson with one new section of exactly ${count} steps. Build on prior knowledge without repetition. ${goal} Finish with a practice question. ${plan.guide} Context: ${JSON.stringify(context)}`,
+      `Continue the completed lesson with one new section of exactly ${count} steps. Build on prior knowledge without repetition. ${goal} Finish with a short_answer about a new situation. Ask why and give a non-revealing hint, model answer and two specific rubric points. ${plan.guide} Context: ${JSON.stringify(context)}`,
       async (data, meta) => {
         await db.transaction('rw', db.lessons, db.cards, async () => {
           const current = await db.lessons.get(s.id)
@@ -72,9 +73,10 @@ export function RabbitHole({ lesson: s }: { lesson: Study }) {
             completed: false,
             viewed: Date.now(),
           })
-          for (const block of data.blocks) {
+          for (const [index, block] of data.blocks.entries()) {
             const card = review.safeParse(block)
-            if (card.success) await db.cards.add(schedule(card.data, s.id, meta))
+            if (card.success)
+              await db.cards.add(schedule(card.data, s.id, meta, String(start + index)))
           }
         })
         window.scrollTo({ top: 0, behavior: 'instant' })
@@ -103,6 +105,7 @@ export function RabbitHole({ lesson: s }: { lesson: Study }) {
           ? `Lesson complete · +${rules.finish} neurons`
           : 'Lesson complete'}
       </strong>
+      <Checkpoints lesson={s} go={go} />
       <hr />
       <div className="between">
         <span className="mono">

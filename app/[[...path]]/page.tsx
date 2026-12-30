@@ -1,3 +1,4 @@
+import { OpenStarter } from '@/components/Starter'
 import Deck from '@/components/Deck'
 import { Library } from '@/components/Library'
 import { Cross } from '@/components/Cross'
@@ -65,14 +66,20 @@ export default async function Page({
     case 'atlas':
       return <Atlas />
     case 'learn':
+      if (id === 'slope') return <OpenStarter />
       if (id === 'cards') return <Deck />
       return id ? (
         <Workspace id={id} />
       ) : (
-        <div className="page">
-          <h1>
-            Learn<i>.</i>
-          </h1>
+        <div className="page learnPage">
+          <div className="between learnTitle">
+            <h1>
+              Learn<i>.</i>
+            </h1>
+            <span className="mono">
+              Predict <i>→</i> Explore <i>→</i> Explain
+            </span>
+          </div>
           <Composer key={JSON.stringify([topic, source])} initial={topic} source={source} />
         </div>
       )

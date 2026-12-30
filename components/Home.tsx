@@ -12,6 +12,7 @@ import { connected } from '@/lib/ai/models'
 import { depthPlans, savedDepth, type Depth } from '@/lib/depth'
 import { lessonPlan } from '@/lib/ai/presentation'
 import { generated, type Study } from '@/lib/schemas'
+import { StarterLink } from './Starter'
 import { DeckLink } from './Deck'
 import { Engraving } from './Engraving'
 import { Modes } from './Models'
@@ -23,6 +24,7 @@ export function useLaunch() {
     topic: string,
     options: {
       clearDraft?: boolean
+      startingPoint?: string
       attachments?: ReturnType<typeof useSources>['selected']
       depth?: Depth
       difficulty?: string
@@ -43,14 +45,25 @@ export function useLaunch() {
         '.'
       : ''
     const plan = lessonPlan(topic, learning)
+    const startingPoint = options.startingPoint?.trim()
+    const tailor = startingPoint
+      ? ' Address the learner’s specific sticking point, treating it as a belief to check: ' +
+        JSON.stringify(startingPoint) +
+        '.'
+      : ''
     return job.ask(
       'lesson',
-      plan.lessonSchema,
-      `Build an interactive lesson on ${JSON.stringify(topic)}.${level}${connection} Lesson depth: ${depth}. ${scope.focus} Aim for ${scope.blocks} varied blocks, increasing section starts from 0, concise titles and definitions. Include a multiple_choice with an explanation and a flashcard. ${plan.guide}` +
+      plan.guidedSchema,
+      `Build an interactive lesson on ${JSON.stringify(topic)}.${level}${connection}${tailor} Lesson depth: ${depth}. ${scope.focus} Aim for ${scope.blocks} varied blocks including the separate final application. Section starts increase from 0 within blocks.
+Set one observable goal. Keep the description and titles short and spoiler-free. Start with a multiple_choice prediction testing a plausible misconception. Explain why the tempting alternative fails in its answer.
+Build the causal idea in plain language. Work through a concrete example, reasoning at each step. Answer the actual question. Change one condition to show where the idea stops working. Add a concise recall flashcard. For checks give a guiding hint without the answer.
+In application, change the context and make the learner explain the same principle from evidence. Keep the solution and rubric out of the question. Do not repeat this task in blocks. ${plan.guide}` +
         sourcePrompt(options.attachments ?? []),
-      async (data, generationMeta) => {
+      async ({ application, ...data }, generationMeta) => {
         const item = generated.parse({
           ...data,
+          sections: [...data.sections, { title: 'Put it to work', start: data.blocks.length }],
+          blocks: [...data.blocks, { type: 'teach_back', ...application }],
           id: uid(),
           topic,
           version: 1,
@@ -96,9 +109,11 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
   const { tier, ready, lessonDraft } = useApp()
   const ok = connected(tier)
   const [draft, write] = useState(initial)
+  const [startingPoint, setStartingPoint] = useState('')
   const plain = !initial && !source
   const query = plain ? lessonDraft : draft
   function type(value: string) {
+    if (!value.trim()) setStartingPoint('')
     if (plain) set({ lessonDraft: value })
     else write(value)
   }
@@ -125,6 +140,7 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
     else if (query.trim())
       job.launch(query, {
         clearDraft: plain,
+        startingPoint,
         attachments: sources.selected,
         depth: queuedDepth,
         difficulty: queued?.difficulty,
@@ -159,7 +175,7 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
         }}
       >
         <div className="between topicHead">
-          <label htmlFor="lessonTopic">What do you want to learn?</label>
+          <label htmlFor="lessonTopic">What do you want to understand?</label>
           {query && (
             <button type="button" disabled={busy} onClick={() => type('')}>
               Clear
@@ -170,7 +186,7 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
           id="lessonTopic"
           value={query}
           onChange={(e) => type(e.target.value)}
-          placeholder="Why does time slow down near a black hole?"
+          placeholder="Why do we feel weightless in orbit if gravity still pulls on us?"
           aria-label="Topic"
           required={ok}
           maxLength={1500}
@@ -183,6 +199,21 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
           }}
         />
 
+        {query.trim() && (
+          <details className="stickingPoint">
+            <summary>
+              What part is confusing? <small>Optional</small>
+            </summary>
+            <textarea
+              aria-label="What part is confusing?"
+              placeholder="I thought… But then…"
+              maxLength={600}
+              value={startingPoint}
+              onChange={(e) => setStartingPoint(e.target.value)}
+              disabled={job.busy}
+            />
+          </details>
+        )}
         {queued && (queued.difficulty || queuedDepth) && (
           <div className="row">
             <small>
@@ -223,7 +254,12 @@ export function Composer({ initial = '', source }: { initial?: string; source?: 
         {query.trim() && <Matches items={lessons} query={query} />}
       </form>
       {job.status}
-      {!query && !source && <DeckLink />}
+      {!query && !source && (
+        <>
+          {!lessons.some((l) => l.generationMeta.modelId === 'unfold-starter') && <StarterLink />}
+          <DeckLink />
+        </>
+      )}
     </>
   )
 }

@@ -18,8 +18,10 @@ import {
   Check,
   ArrowLeft,
 } from 'lucide-react'
+import { stepAt, purpose, lessonChecks } from '@/lib/understanding'
+import { SlopeExperiment } from './SlopeExperiment'
 import { TurnCard } from './TurnCard'
-import { db, uid, schedule, completeLesson, grade } from '@/lib/db'
+import { db, uid, schedule, scheduleAttempt, completeLesson, grade } from '@/lib/db'
 import { type Study, type Block, review } from '@/lib/schemas'
 import { useApp, pref, set, get } from '@/lib/store'
 import { adaptiveLevel, type Result } from '@/lib/progress'
@@ -96,8 +98,7 @@ export default function Workspace({ id }: { id: string }) {
 }
 function Reader({ s }: { s: Study }) {
   const i = s.position,
-    variant = s.adaptations?.findLast((x) => x.index === i),
-    b = variant?.block ?? s.blocks[i],
+    { variant, block: b, key: stepKey, result } = stepAt(s, i),
     { p } = useApp(),
     job = useJob(),
     [side, panel] = useState(''),
@@ -146,10 +147,27 @@ function Reader({ s }: { s: Study }) {
   useEffect(() => {
     if (s.completed && justCompleted.current) {
       justCompleted.current = false
-      document.getElementById('rabbit')?.focus()
+      const results = document.getElementById('rabbit')
+      results?.focus({ preventScroll: true })
+      results?.scrollIntoView({ block: 'start' })
     }
-  }, [s.completed])
+  }, [s.completed, i])
   const personal = s.generationMeta.modelId === localModel
+  const reminder =
+    'answer' in b && i > 0
+      ? s.blocks
+          .slice(0, i)
+          .map((_, index) => stepAt(s, index).block)
+          .findLast(
+            (x) => x.type === 'explanation' || x.type === 'analogy' || x.type === 'misconception'
+          )
+      : undefined
+  const starter = s.generationMeta.modelId === 'unfold-starter'
+  const last = i === s.blocks.length - 1
+  const remaining =
+    !personal && last && !s.completed
+      ? lessonChecks(s).filter((c) => c.result?.correct === undefined).length
+      : 0
   const section = s.sections.filter((x) => x.start <= i).at(-1)!
   function patch(changes: Partial<Study>) {
     void db.lessons.update(s.id, changes)
@@ -185,7 +203,7 @@ function Reader({ s }: { s: Study }) {
         )
           ? lastVisual(extra.at(-1)?.block)
           : undefined,
-      performance: s.results[i],
+      performance: result && { ...result, draft: undefined },
     }
     job.ask(
       'tutor',
@@ -224,7 +242,7 @@ function Reader({ s }: { s: Study }) {
       seconds: 0,
       correct: r.correct,
       confidence,
-      independent: !r.hints,
+      independent: !r.hints && !r.misses,
       corrected: !!r.correct && r.misses > 0,
     })
   }
@@ -298,12 +316,13 @@ function Reader({ s }: { s: Study }) {
             <summary>Teaching style</summary>
             <Modes showDepth={false} />
           </details>
-          {p.learning !==
-            (s.adaptations?.at(-1)?.meta.learningMode ?? s.generationMeta.learningMode) && (
-            <button className="outline" disabled={job.busy} onClick={() => adapt()}>
-              Adapt upcoming blocks
-            </button>
-          )}
+          {!starter &&
+            p.learning !==
+              (s.adaptations?.at(-1)?.meta.learningMode ?? s.generationMeta.learningMode) && (
+              <button className="outline" disabled={job.busy} onClick={() => adapt()}>
+                Adapt upcoming blocks
+              </button>
+            )}
           <details>
             <summary>Objectives & prerequisites</summary>
             {[...s.objectives, ...s.prerequisites].join(' · ')}
@@ -322,7 +341,7 @@ function Reader({ s }: { s: Study }) {
     job.ask(
       'adapt',
       plan.blockSchema.array().length(rest.length),
-      `Rewrite upcoming blocks using the new learning mode. Preserve topic order, figures, data and block count. ${plan.guide} ` +
+      `Rewrite upcoming blocks using the new learning mode. Preserve topic order, figures, data, checks and block count. Keep teach_back tasks as applications to new situations. ${plan.guide} ` +
         JSON.stringify(rest),
       async (data, meta) => {
         await db.transaction('rw', db.lessons, db.cards, async () => {
@@ -332,9 +351,12 @@ function Reader({ s }: { s: Study }) {
               ...data.map((block, n) => ({ index: i + n + 1, block, meta })),
             ],
           })
-          for (const b of data) {
+          for (const [n, b] of data.entries()) {
             const parsed = review.safeParse(b)
-            if (parsed.success) await db.cards.add(schedule(parsed.data, s.id, meta))
+            if (parsed.success)
+              await db.cards.add(
+                schedule(parsed.data, s.id, meta, 'adapt' + (i + n + 1) + '-' + meta.createdAt)
+              )
           }
         })
       }
@@ -526,13 +548,14 @@ function Reader({ s }: { s: Study }) {
         key={id}
         b={x}
         prior={s.results[id]}
+        reminder={id === stepKey ? reminder?.text : undefined}
         save={(r) => {
-          void db.lessons
-            .where('id')
-            .equals(s.id)
-            .modify((l) => {
-              l.results[id] = r
-            })
+          void db.transaction('rw', db.lessons, db.cards, async () => {
+            const current = await db.lessons.get(s.id)
+            if (!current) return
+            await db.lessons.update(s.id, { results: { ...current.results, [id]: r } })
+            if (current.completed && id === stepKey) await scheduleAttempt(s.id, id, r, p.intervals)
+          })
         }}
         record={record}
       />
@@ -573,7 +596,8 @@ function Reader({ s }: { s: Study }) {
       </div>
       {s.origin && <ParentLesson id={s.origin.id} />}
       <div ref={rail} className="lessonRail" role="group" aria-label="Lesson steps">
-        {s.blocks.map((block, j) => {
+        {s.blocks.map((_, j) => {
+          const { block, result: attempt } = stepAt(s, j)
           const label =
             'Go to step ' +
             (j + 1) +
@@ -589,6 +613,15 @@ function Reader({ s }: { s: Study }) {
               disabled={job.busy}
               data-past={j < i || s.completed}
               data-saved={s.bookmarks.includes(j)}
+              data-open={
+                !personal &&
+                'answer' in block &&
+                attempt?.correct === undefined &&
+                (j < i || s.completed)
+              }
+              data-revisit={
+                !personal && (attempt?.correct === false || !!attempt?.misses || !!attempt?.hints)
+              }
               onClick={() => goto(j)}
             />
           )
@@ -599,8 +632,10 @@ function Reader({ s }: { s: Study }) {
         <div className="stack reading" key={i} ref={reading}>
           <div className="stepHeading">
             <div className="mono stepLabel" aria-live="polite">
-              {personal ? 'Card' : 'Step'} {i + 1} / {s.blocks.length} ·{' '}
-              {personal ? s.title : section.title + ' · ' + b.type.replaceAll('_', ' ')}
+              <span>
+                {personal ? 'Card' : 'Step'} {i + 1} / {s.blocks.length}
+              </span>
+              {personal ? s.title : purpose(b, i)}
             </div>
             <button
               title="Bookmark step"
@@ -619,6 +654,15 @@ function Reader({ s }: { s: Study }) {
               </p>
             </>
           )}
+          {i > 0 &&
+            !personal &&
+            section.start === i &&
+            !['heading', 'breakdown'].includes(b.type) &&
+            section.title.toLowerCase() !== purpose(b, i).toLowerCase() && (
+              <h2 className="chapterName">
+                <Notation text={section.title} />
+              </h2>
+            )}
           {variant && (
             <>
               <Tag meta={variant.meta} />
@@ -630,7 +674,8 @@ function Reader({ s }: { s: Study }) {
           )}
           {s.sourceNames?.length && <SourceList names={s.sourceNames} />}
           <article className="stack">
-            {render(b, variant ? 'adapt' + i + '-' + variant.meta.createdAt : String(i))}
+            {render(b, stepKey)}
+            {starter && !variant && i === 1 && b.type === 'experiment' && <SlopeExperiment />}
           </article>
           {s.extras.map(
             (x, j) =>
@@ -644,6 +689,25 @@ function Reader({ s }: { s: Study }) {
               )
           )}
           {job.status}
+          {remaining > 0 && (
+            <div className="openChecks">
+              <span className="mono">
+                {remaining} {remaining === 1 ? 'check' : 'checks'} left
+              </span>{' '}
+              You can finish now and revisit them later.
+            </div>
+          )}
+          {s.completed && !personal && !last && (
+            <button
+              className="backToChecks"
+              onClick={() => {
+                justCompleted.current = true
+                goto(s.blocks.length - 1)
+              }}
+            >
+              Back to lesson results →
+            </button>
+          )}
           <div className="lessonFoot" role="group" aria-label="Step navigation">
             {selected && !side && !job.busy && (
               <div
@@ -699,7 +763,7 @@ function Reader({ s }: { s: Study }) {
                 disabled={job.busy}
                 onClick={() => {
                   justCompleted.current = true
-                  void completeLesson(s.id)
+                  void completeLesson(s.id, p.intervals)
                 }}
               >
                 {personal ? 'Finish set' : 'Complete lesson'}
@@ -725,7 +789,7 @@ function Reader({ s }: { s: Study }) {
                 </div>
               </section>
             ) : (
-              <RabbitHole lesson={s} />
+              <RabbitHole lesson={s} go={goto} />
             ))}
         </div>
       </div>

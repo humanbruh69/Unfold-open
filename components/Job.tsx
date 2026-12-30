@@ -172,6 +172,8 @@ export function useJob() {
 }
 export function Tag({ meta: m }: { meta: Meta }) {
   const show = useApp((s) => s.p.thoughts)
+  if (m.modelId === 'unfold-starter')
+    return <div className="tag mono">Interactive lesson · On this device</div>
   if (m.modelId === localModel)
     return <div className="tag mono">Your flashcards · On this device</div>
   const info = byId(m.modelId)

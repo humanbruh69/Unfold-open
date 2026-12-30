@@ -271,7 +271,7 @@ export default function Passport() {
             <b>
               {known.length} / {concepts.size}
             </b>{' '}
-            Concepts mastered
+            Concepts recalled
           </a>
           <a href="#connections">
             <b>{links.length}</b> Connections
@@ -312,16 +312,16 @@ export default function Passport() {
           </section>
           <section id="mastery" className="stack">
             <div className="between">
-              <h2>Concept mastery</h2>
+              <h2>Concept recall</h2>
               <Link href="/recall">Review cards →</Link>
             </div>
             <p>
-              Finish a lesson and pass each of its Recall cards without hints to mark its concepts
-              mastered. This is a lesson-wide estimate. A missed card reopens practice.
+              A concept counts here after you finish its lesson and pass each card in Recall without
+              hints. A missed card brings the concept back into practice.
             </p>
             <details>
               <summary>
-                {known.length} mastered · {concepts.size - known.length} in practice
+                {known.length} recalled · {concepts.size - known.length} in practice
               </summary>
               {[...concepts.values()].map((c) => (
                 <Link className="listItem" key={c.name} href={'/learn/' + c.lessonId}>
@@ -331,7 +331,7 @@ export default function Passport() {
                     <small>{c.definition}</small>
                   </span>
                   {c.mastered ? (
-                    <Check aria-label="Mastered" />
+                    <Check aria-label="Recalled" />
                   ) : (
                     <span className="mono">Practice</span>
                   )}

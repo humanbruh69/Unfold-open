@@ -20,6 +20,14 @@
   <img src="docs/images/carbon.png" width="32%" alt="Carbon in 3D showing a fullerene cage with one atom and its three bonds highlighted">
 </p>
 
+## Can you use the idea somewhere else?
+
+[**Try the slope lesson →**](https://unfold-open-source.vercel.app/learn/slope) No key needed. Two paths climb the same hill. Which is steeper? Stretch one path, lower the flag below the starting point, then use the same idea to predict how much water is left in a tank.
+
+For your own topic, open **Learn** and describe the part that confuses you. The engine builds a lesson with a final challenge in a new setting. Write your reasoning before opening the worked answer. **Check answer** lets you compare it with the criteria yourself. **Evaluate with Gemini** asks the engine for feedback.
+
+Afterward, jump back to a question you missed or skipped. **Recall** brings back questions that needed help sooner.
+
 ## Close the feed. Open a rabbit hole.
 
 **Why does graphite leave a mark on paper while diamond can cut glass?** Both are carbon. Start with the atoms.
